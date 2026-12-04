@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+  <h1>Roles and Permissions</h1>
+  <p class="muted">Each account has one role, and the role decides what the account may do. Choose a role to see or change its permissions.</p>
+
+  <p class="alert ok" th:if="${message}" th:text="${message}">Saved.</p>
+  <p class="alert error" th:if="${error}" th:text="${error}">Problem.</p>
+
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Role</th><th>Description</th><th>Accounts</th><th>Permissions</th><th></th></tr></thead>
+      <tbody>
+      <tr th:each="r : ${roles}">
+        <td th:text="${#strings.replace(r.role_name, '_', ' ')}">role</td>
+        <td th:text="${r.description}">Description</td>
+        <td th:text="${r.user_count}">0</td>
+        <td th:text="${r.permission_count}">0</td>
+        <td>
+          <a class="btn-grey" th:if="${#lists.contains(editable, r.role_name)}"
+             th:href="@{/admin/roles(role=${r.role_name})}">Edit permissions</a>
+          <span class="muted small" th:unless="${#lists.contains(editable, r.role_name)}">Fixed</span>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="panel">
+    <h2>Permissions for <span th:text="${#strings.replace(selected, '_', ' ')}">role</span></h2>
+    <form th:action="@{/admin/roles/permissions}" method="post" class="stack">
+      <input type="hidden" name="role" th:value="${selected}">
+      <div class="checks">
+        <label th:each="p : ${grid}" th:title="${p.description}">
+          <input type="checkbox" name="permission" th:value="${p.permission_id}"
+                 th:checked="${p.granted}" th:disabled="${p.is_admin_only and !p.granted}">
+          <span>
+                        <strong th:text="${p.permission_code}">code</strong>
+                        <span class="muted small" th:text="${'(' + p.permission_area + ')'}">(area)</span>
+                        <span class="pill pill-reason" th:if="${p.is_admin_only}">admin only</span>
+                        <span class="muted small" th:text="${p.description}">Description</span>
+                    </span>
+        </label>
+      </div>
+      <p class="muted small">Administrator-only permissions cannot be given to this role. Each role keeps the permission that opens its own pages.</p>
+      <button class="submit" type="submit">Save permissions</button>
+    </form>
+  </section>
+</main>
+
+</body>
+</html>

@@ -1,6 +1,7 @@
 package com.hn.heyneighbor.controller;
 
 import com.hn.heyneighbor.repository.AccountAdminRepository;
+import com.hn.heyneighbor.repository.RoleAdminRepository;
 import com.hn.heyneighbor.security.CurrentUser;
 import com.hn.heyneighbor.security.SessionUser;
 import com.hn.heyneighbor.service.AccountStatusService;
@@ -18,19 +19,23 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Administrator: open one account and activate or deactivate it.
- *   GET  /admin/users/{id}            needs user. list            (see AccessRules)
+ * Administrator: open one account, change its status (activate, deactivate, suspend, ban) or its role.
+ *   GET  /admin/users/{id}            needs user. List             (see AccessRules)
  *   POST /admin/account-status/{id}   needs account.change_status
+ *   POST /admin/roles/assign/{id}     needs role. Change           (AdminRoleController)
  */
 @Controller
 public class AdminAccountController {
 
     private final AccountAdminRepository accounts;
     private final AccountStatusService statusService;
+    private final RoleAdminRepository roles;
 
-    public AdminAccountController(AccountAdminRepository accounts, AccountStatusService statusService) {
+    public AdminAccountController(AccountAdminRepository accounts, AccountStatusService statusService,
+                                  RoleAdminRepository roles) {
         this.accounts = accounts;
         this.statusService = statusService;
+        this.roles = roles;
     }
 
     @GetMapping("/admin/users/{id}")
@@ -42,9 +47,12 @@ public class AdminAccountController {
             return "redirect:/admin/users";
         }
         SessionUser me = CurrentUser.get(request);
+        String roleName = (String) account.get().get("role_name");
         model.addAttribute("pageTitle", "Manage account");
         model.addAttribute("account", account.get());
         model.addAttribute("isSelf", me != null && me.userId() == id);
+        model.addAttribute("roleOptions", roles.roles());
+        model.addAttribute("roleLocked", "community_partner".equals(roleName));
         return "AdminUserDetail";
     }
 

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+    <p class="back-link"><a th:href="@{/moderator/queue/{type}(type=${type})}" th:text="'&larr; Back to ' + ${typeTitle}">Back</a></p>
+    <h1>Review report #<span th:text="${report.report_id}">1</span></h1>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Saved.</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">Problem.</p>
+    <div class="alert error" th:if="${errors != null and !#lists.isEmpty(errors)}" role="alert">
+        <ul class="error-list"><li th:each="e : ${errors}" th:text="${e}">Problem</li></ul>
+    </div>
+
+    <div class="detail-grid">
+        <section class="panel">
+            <h2>The report</h2>
+            <dl class="kv">
+                <dt>Status</dt>
+                <dd><span class="pill" th:classappend="${'pill-' + report.report_status}" th:text="${report.report_status}">open</span></dd>
+                <dt>Reason</dt><dd><span class="pill pill-reason" th:text="${report.reason}">spam</span></dd>
+                <dt>Details</dt><dd th:text="${report.description != null} ? ${report.description} : 'No details given'">Details</dd>
+                <dt>Reported by</dt><dd th:text="${report.reporter_name}">Reporter</dd>
+                <dt>Reported on</dt><dd th:text="${#dates.format(report.created_at, 'MMM d, yyyy h:mm a')}">Date</dd>
+                <dt th:if="${report.case_id != null}">Case</dt>
+                <dd th:if="${report.case_id != null}">#<span th:text="${report.case_id}">1</span>
+                    (<span th:text="${report.case_status}">under_review</span>)</dd>
+            </dl>
+        </section>
+
+        <!-- Reported review -->
+        <section class="panel" th:if="${type == 'review'}">
+            <h2>The reported review</h2>
+            <dl class="kv">
+                <dt>Written by</dt><dd th:text="${report.subject_name}">Name</dd>
+                <dt>About</dt><dd th:text="${report.reviewee_name}">Name</dd>
+                <dt>Exchange</dt><dd th:text="${report.exchange_listing}">Listing</dd>
+                <dt>Ratings</dt>
+                <dd>Overall <strong th:text="${report.overall_rating}">5</strong>/5
+                    <span class="muted small" th:if="${report.reliability_rating != null}"> &middot; reliability <span th:text="${report.reliability_rating}">5</span></span>
+                    <span class="muted small" th:if="${report.friendliness_rating != null}"> &middot; friendliness <span th:text="${report.friendliness_rating}">5</span></span></dd>
+                <dt>Review status</dt>
+                <dd><span class="pill" th:classappend="${'pill-' + report.content_status}" th:text="${report.content_status}">visible</span></dd>
+                <dt>Comment</dt><dd th:text="${report.content != null} ? ${report.content} : 'No comment'">Comment</dd>
+            </dl>
+        </section>
+
+        <!-- Reported message, shown in its conversation -->
+        <section class="panel" th:if="${type == 'message'}">
+            <h2>The reported message</h2>
+            <p class="muted small">The reported message is marked. Removed messages are shown struck through.</p>
+            <ul class="plain-list">
+                <li th:each="m : ${thread}"
+                    th:style="${m.number == report.reported_message_number} ? 'border-left:4px solid #c8102e;padding-left:.6rem;'">
+                    <strong th:text="${m.sender_name}">Sender</strong>
+                    <span class="muted small" th:text="${#dates.format(m.sent_at, 'MMM d, h:mm a')}">Date</span>
+                    <span class="pill" th:if="${m.status != 'visible'}" th:classappend="${'pill-' + m.status}" th:text="${m.status}">removed</span>
+                    <span class="pill pill-reason" th:if="${m.number == report.reported_message_number}">reported</span>
+                    <div th:text="${m.text}" th:style="${m.status == 'removed'} ? 'text-decoration:line-through;'">Text</div>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Reported user -->
+        <section class="panel" th:if="${type == 'user' and snapshot != null}">
+            <h2>The reported user</h2>
+            <dl class="kv">
+                <dt>Name</dt><dd th:text="${snapshot.display_name}">Name</dd>
+                <dt>Email</dt><dd th:text="${snapshot.email}">email</dd>
+                <dt>Role</dt><dd th:text="${snapshot.role_name}">role</dd>
+                <dt>Status</dt>
+                <dd><span class="pill" th:classappend="${'pill-' + snapshot.account_status}" th:text="${snapshot.account_status}">active</span></dd>
+                <dt>Bio</dt><dd th:text="${report.content != null} ? ${report.content} : 'No bio'">Bio</dd>
+            </dl>
+        </section>
+    </div>
+
+    <!-- Everything a moderator should look at before deciding -->
+    <section class="panel" th:if="${snapshot != null}">
+        <h2>About <span th:text="${snapshot.display_name}">this person</span></h2>
+        <dl class="kv">
+            <dt>Member since</dt><dd th:text="${#dates.format(snapshot.created_at, 'MMM d, yyyy')}">Date</dd>
+            <dt>Last sign-in</dt>
+            <dd th:text="${snapshot.last_login_at != null} ? ${#dates.format(snapshot.last_login_at, 'MMM d, yyyy')} : 'Never'">Date</dd>
+            <dt>Listings posted</dt><dd th:text="${snapshot.listings_posted}">0</dd>
+            <dt>Exchanges completed</dt><dd th:text="${snapshot.exchanges_completed}">0</dd>
+            <dt>Ratings received</dt>
+            <dd><span th:text="${snapshot.ratings_received}">0</span>
+                <span th:if="${snapshot.average_rating != null}"> (average <strong th:text="${snapshot.average_rating}">4.5</strong>/5)</span></dd>
+            <dt>Active restrictions</dt><dd th:text="${snapshot.active_restrictions}">0</dd>
+        </dl>
+
+        <h3>Previous reports</h3>
+        <ul class="plain-list" th:if="${!#lists.isEmpty(previousReports)}">
+            <li th:each="p : ${previousReports}">
+                #<span th:text="${p.report_id}">1</span> &middot; <span th:text="${p.report_type}">user</span>
+                &middot; <span th:text="${p.reason}">spam</span>
+                &middot; <span class="pill" th:classappend="${'pill-' + p.report_status}" th:text="${p.report_status}">open</span>
+                &middot; <span th:text="${#dates.format(p.created_at, 'MMM d, yyyy')}">Date</span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(previousReports)}">No other reports about this person.</p>
+
+        <h3>Earlier moderation</h3>
+        <ul class="plain-list" th:if="${!#lists.isEmpty(previousActions)}">
+            <li th:each="a : ${previousActions}">
+                <span th:text="${a.title}">Case</span> &middot; <span th:text="${a.case_status}">closed</span>
+                &middot; <span th:text="${a.action_type != null} ? ${#strings.replace(a.action_type, '_', ' ')} : 'no action yet'">action</span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(previousActions)}">No earlier moderation cases.</p>
+
+        <h3>Restrictions</h3>
+        <ul class="plain-list" th:if="${!#lists.isEmpty(restrictions)}">
+            <li th:each="x : ${restrictions}">
+                <span th:text="${#strings.replace(x.restriction_type, '_', ' ')}">no exchanges</span>
+                until <span th:text="${#dates.format(x.ends_at, 'MMM d, yyyy')}">Date</span>
+                <span class="pill pill-active" th:if="${x.active}">active</span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(restrictions)}">No restrictions on record.</p>
+
+        <h3>Recent ratings received</h3>
+        <ul class="plain-list" th:if="${!#lists.isEmpty(ratings)}">
+            <li th:each="g : ${ratings}">
+                <strong th:text="${g.overall_rating}">5</strong>/5 from <span th:text="${g.author_name}">Name</span>
+                <span class="pill" th:if="${g.review_status != 'visible'}" th:classappend="${'pill-' + g.review_status}" th:text="${g.review_status}">removed</span>
+                <div class="muted small" th:text="${g.comment}">Comment</div>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(ratings)}">No ratings yet.</p>
+
+        <h3>Recent listings</h3>
+        <ul class="plain-list" th:if="${!#lists.isEmpty(listings)}">
+            <li th:each="l : ${listings}">
+                <span th:text="${l.title}">Listing</span>
+                <span class="pill" th:classappend="${'pill-' + l.listing_status}" th:text="${l.listing_status}">active</span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${#lists.isEmpty(listings)}">No listings.</p>
+    </section>
+
+    <section class="panel" th:if="${escalated}">
+        <h2>Escalated</h2>
+        <p>This report was escalated to the
+            <strong th:text="${#strings.replace(report.escalated_to, '_', ' ')}">administrator</strong>
+            on <span th:text="${#dates.format(report.escalated_at, 'MMM d, yyyy h:mm a')}">Date</span>.</p>
+        <p class="muted" th:text="${report.escalation_reason}">Reason</p>
+    </section>
+
+    <section class="panel" th:if="${!canAct and !escalated}">
+        <h2>Decision</h2>
+        <p class="muted">This report has been decided and can no longer be changed.</p>
+    </section>
+
+    <section class="panel" th:if="${canAct}">
+        <h2>Your decision</h2>
+        <form th:action="@{/moderator/queue/{type}/{id}/decision(type=${type},id=${report.report_id})}" method="post" class="stack">
+
+            <label for="findings">Findings (what you checked and what you found)</label>
+            <textarea id="findings" name="findings" rows="4" maxlength="2000" th:text="${form.findings}"></textarea>
+
+            <label for="action">Action</label>
+            <select id="action" name="action">
+                <option value="">Choose an action</option>
+                <option value="dismiss" th:if="${#lists.contains(actions, 'dismiss')}" th:selected="${form.action == 'dismiss'}">Dismiss: nothing wrong found</option>
+                <option value="remove_content" th:if="${#lists.contains(actions, 'remove_content')}" th:selected="${form.action == 'remove_content'}" th:text="'Remove this ' + ${type}">Remove this content</option>
+                <option value="warn" th:if="${#lists.contains(actions, 'warn')}" th:selected="${form.action == 'warn'}">Warn the person</option>
+                <option value="restrict" th:if="${#lists.contains(actions, 'restrict')}" th:selected="${form.action == 'restrict'}">Temporarily restrict the person</option>
+                <option value="escalate" th:if="${#lists.contains(actions, 'escalate')}" th:selected="${form.action == 'escalate'}">Escalate to Support Coordinator or Administrator</option>
+            </select>
+
+            <div data-for="restrict">
+                <label for="restrictionType">Restrict the person from</label>
+                <select id="restrictionType" name="restrictionType">
+                    <option value="">Choose</option>
+                    <option th:each="t : ${restrictionTypes}" th:value="${t}" th:selected="${t == form.restrictionType}"
+                            th:text="${#strings.replace(t, '_', ' ')}">no listings</option>
+                </select>
+                <label for="days" th:text="'Number of days (1 to ' + ${maxDays} + ')'">Number of days</label>
+                <input id="days" type="number" name="days" min="1" th:max="${maxDays}" th:value="${form.days}">
+            </div>
+
+            <div data-for="escalate">
+                <label for="escalateTo">Escalate to</label>
+                <select id="escalateTo" name="escalateTo">
+                    <option value="">Choose</option>
+                    <option th:each="t : ${escalateTargets}" th:value="${t}" th:selected="${t == form.escalateTo}"
+                            th:text="${#strings.replace(t, '_', ' ')}">administrator</option>
+                </select>
+            </div>
+
+            <label for="message" id="message-label">Message</label>
+            <textarea id="message" name="message" rows="3" maxlength="2000" th:text="${form.message}"></textarea>
+            <span class="muted small" id="message-hint">Optional for dismiss and remove. Required for warn, restrict and escalate.</span>
+
+            <button class="submit" type="submit">Save decision</button>
+        </form>
+    </section>
+</main>
+
+<script>
+    (function () {
+        const action = document.getElementById('action');
+        const label = document.getElementById('message-label');
+        if (!action) { return; }
+        const labels = {
+            warn: 'Warning text (the person will see this)',
+            restrict: 'Reason for the restriction (the person will see this)',
+            escalate: 'Why is this outside your authority?',
+            remove_content: 'Note to the person (optional)',
+            dismiss: 'Note (optional)'
+        };
+
+        function update() {
+            document.querySelectorAll('[data-for]').forEach(function (box) {
+                box.style.display = box.getAttribute('data-for') === action.value ? '' : 'none';
+            });
+            label.textContent = labels[action.value] || 'Message';
+        }
+        action.addEventListener('change', update);
+        update();
+    })();
+</script>
+
+</body>
+</html>

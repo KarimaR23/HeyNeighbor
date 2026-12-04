@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="medium">
+    <p class="back-link"><a th:href="@{/admin/partners}">&larr; Back to Community Partners</a></p>
+    <h1>Review partner</h1>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Saved.</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">Problem.</p>
+
+    <section class="panel">
+        <h2 th:text="${org.org_name}">Organization</h2>
+        <p>Approval:
+            <span class="pill" th:classappend="${'pill-' + org.approval_status}" th:text="${org.approval_status}">pending</span>
+        </p>
+        <dl class="kv">
+            <dt>Type</dt><dd th:text="${#strings.replace(org.org_type, '_', ' ')}">type</dd>
+            <dt>Address</dt>
+            <dd><span th:text="${org.street_address}">Street</span>, <span th:text="${org.city}">City</span>,
+                <span th:text="${org.state}">GA</span> <span th:text="${org.postal_code}">30303</span></dd>
+            <dt>Registration no.</dt><dd th:text="${org.registration_number != null} ? ${org.registration_number} : 'Not given'">none</dd>
+            <dt>Contact</dt>
+            <dd><span th:text="${org.contact_email}">email</span>
+                <span th:if="${org.contact_phone != null}"> &middot; <span th:text="${org.contact_phone}">phone</span></span></dd>
+            <dt>Website</dt><dd th:text="${org.website_url != null} ? ${org.website_url} : 'None'">site</dd>
+            <dt>Description</dt><dd th:text="${org.description}">Description</dd>
+            <dt>Services</dt><dd th:text="${org.services_offered}">Services</dd>
+            <dt>Hours</dt><dd th:text="${org.operating_hours}">Hours</dd>
+            <dt>Registered</dt><dd th:text="${#dates.format(org.created_at, 'MMM d, yyyy')}">Date</dd>
+            <dt>Listings</dt><dd th:text="${org.listing_count}">0</dd>
+            <dt>Owner account</dt>
+            <dd><a th:href="@{/admin/users/{id}(id=${org.owner_id})}" th:text="${org.owner_name}">Owner</a>
+                (<span th:text="${org.owner_email}">email</span>)
+                <span class="pill" th:classappend="${'pill-' + org.owner_status}" th:text="${org.owner_status}">active</span></dd>
+            <dt th:if="${org.reviewed_at != null}">Last reviewed</dt>
+            <dd th:if="${org.reviewed_at != null}">
+                <span th:text="${#dates.format(org.reviewed_at, 'MMM d, yyyy h:mm a')}">Date</span>
+                <span th:if="${org.reviewer_name != null}"> by <span th:text="${org.reviewer_name}">Admin</span></span>
+                <div class="muted small" th:if="${org.rejection_reason != null}" th:text="${org.rejection_reason}">Reason</div>
+            </dd>
+        </dl>
+    </section>
+
+    <section class="panel" th:if="${org.approval_status == 'pending' or org.approval_status == 'rejected'}">
+        <h2>Approve</h2>
+        <p class="muted">Approved organizations can post listings that reach the community.</p>
+        <form th:action="@{/admin/partners/{id}/status(id=${org.organization_id})}" method="post" class="stack">
+            <input type="hidden" name="action" value="approve">
+            <button class="submit" type="submit">Approve organization</button>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${org.approval_status == 'pending'}">
+        <h2>Reject</h2>
+        <form th:action="@{/admin/partners/{id}/status(id=${org.organization_id})}" method="post" class="stack">
+            <input type="hidden" name="action" value="reject">
+            <label for="reject-reason">Reason (required, the organization will see it)</label>
+            <textarea id="reject-reason" name="reason" rows="3" maxlength="500" required></textarea>
+            <button class="submit danger" type="submit">Reject registration</button>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${org.approval_status == 'approved'}">
+        <h2>Deactivate</h2>
+        <p class="muted">The organization is taken off the platform and its owner account is deactivated.</p>
+        <form th:action="@{/admin/partners/{id}/status(id=${org.organization_id})}" method="post" class="stack">
+            <input type="hidden" name="action" value="deactivate">
+            <label for="deactivate-reason">Reason (required)</label>
+            <textarea id="deactivate-reason" name="reason" rows="3" maxlength="500" required></textarea>
+            <button class="submit danger" type="submit">Deactivate partner</button>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${org.approval_status == 'deactivated'}">
+        <h2>Reactivate</h2>
+        <p class="muted">The organization is approved again and its owner account can sign in.</p>
+        <form th:action="@{/admin/partners/{id}/status(id=${org.organization_id})}" method="post" class="stack">
+            <input type="hidden" name="action" value="reactivate">
+            <button class="submit" type="submit">Reactivate partner</button>
+        </form>
+    </section>
+</main>
+
+</body>
+</html>
