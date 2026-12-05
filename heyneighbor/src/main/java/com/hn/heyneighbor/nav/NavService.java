@@ -56,13 +56,30 @@ public class NavService {
                     new NavItem("Warnings and Restrictions", "/moderator/queue/user", true, "⛔", "Warn or temporarily restrict users"),
                     new NavItem("Escalations", "#", false, "⬆️", "Send issues to a coordinator or administrator")
             ),
-
             "support_coordinator", List.of(
-                    new NavItem("📬 Open Support Requests", "/support/requests", true, "🎧", "Search and browse requests that need help"),
+                    new NavItem(
+                            "📬 Open Support Requests",
+                            "/support/requests",
+                            true,
+                            "🎧",
+                            "Search and browse requests that need help"
+                    ),
 
-                    new NavItem("🚚 Exchange Assistance", "/support/exchange-assistance", true, "🚚", "Help resolve pickup, drop-off and exchange issues"),
+                    new NavItem(
+                            "🚚 Exchange Assistance",
+                            "/support/exchange-assistance",
+                            true,
+                            "🚚",
+                            "Help resolve pickup, drop-off and exchange issues"
+                    ),
 
-                    new NavItem("🔐 Account Assistance", "/support/account-assistance", true, "🔐", "Help users with account and application problems"),
+                    new NavItem(
+                            "🔐 Account Assistance",
+                            "/support/account-assistance",
+                            true,
+                            "🔐",
+                            "Help users with account and application problems"
+                    ),
 
                     new NavItem(
                             "🏢 Partner Assistance",
@@ -80,11 +97,13 @@ public class NavService {
                             "Review and resolve disputed exchanges"
                     ),
 
-                    new NavItem("🔁 Role Change Requests", "#", false, "🔁", "Requests routed to an administrator"),
-
-                    new NavItem("📊 Support Reports", "#", false, "📊", "View recurring support issues and trends"),
-
-                    new NavItem("⬆️ Escalations", "#", false, "⬆️", "Send a request to a moderator or administrator")
+                    new NavItem(
+                            "📊 Support Reports",
+                            "#",
+                            false,
+                            "📊",
+                            "View recurring support issues and trends"
+                    )
             )
     );
     public List<NavItem> forRole(String roleName) {
