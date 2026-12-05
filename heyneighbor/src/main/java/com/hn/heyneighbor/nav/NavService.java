@@ -64,7 +64,13 @@ public class NavService {
 
                     new NavItem("🔐 Account Assistance", "/support/account-assistance", true, "🔐", "Help users with account and application problems"),
 
-                    new NavItem("🏢 Partner Assistance", "#", false, "🏢", "Help for community partners"),
+                    new NavItem(
+                            "🏢 Partner Assistance",
+                            "/support/partner-assistance",
+                            true,
+                            "🏢",
+                            "Help connect users with community partner resources"
+                    ),
 
                     new NavItem("⚖️ Disputes", "#", false, "⚖️", "Exchange disputes and recommended resolutions"),
 

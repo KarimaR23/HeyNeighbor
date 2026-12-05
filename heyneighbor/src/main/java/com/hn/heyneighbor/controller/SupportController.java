@@ -96,7 +96,6 @@ public class SupportController {
 
     /*
      * 🚚 Exchange Assistance
-     * request_type = exchange_problem
      */
     @GetMapping("/support/exchange-assistance")
     public String exchangeAssistance(
@@ -126,7 +125,6 @@ public class SupportController {
 
     /*
      * 🔐 Account Assistance
-     * request_type = account_problem
      */
     @GetMapping("/support/account-assistance")
     public String accountAssistance(
@@ -148,6 +146,35 @@ public class SupportController {
                 support.searchSupportRequestsByType(
                         search,
                         "account_problem"
+                )
+        );
+
+        return "SupportRequests";
+    }
+
+    /*
+     * 🏢 Partner Assistance
+     */
+    @GetMapping("/support/partner-assistance")
+    public String partnerAssistance(
+            @RequestParam(required = false) String search,
+            Model model) {
+
+        model.addAttribute(
+                "pageTitle",
+                "🏢 Partner Assistance"
+        );
+
+        model.addAttribute(
+                "search",
+                search
+        );
+
+        model.addAttribute(
+                "rows",
+                support.searchSupportRequestsByType(
+                        search,
+                        "partner_assistance"
                 )
         );
 
