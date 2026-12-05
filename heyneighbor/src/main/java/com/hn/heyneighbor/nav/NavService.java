@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * The navigation each role will have in the finished application.
- * Only the Sprint IV screens are enabled; the rest are visible placeholders.
+ * Screens that are not built yet are visible placeholders.
  * Hiding a link is not security: access is checked by AuthInterceptor.
  */
 @Service
@@ -16,12 +16,16 @@ public class NavService {
     private static final Map<String, List<NavItem>> NAV = Map.of(
 
             "administrator", List.of(
-                    new NavItem("Manage Users", "/admin/users", true, "👥", "Search, browse and list every user account"),
-                    new NavItem("Organization Approvals", "#", false, "✅", "Approve or reject community partner registrations"),
+                    new NavItem("Manage Users", "/admin/users", true, "👥", "Search users; activate, deactivate, suspend or ban accounts"),
+                    new NavItem("Roles and Permissions", "/admin/roles", true, "🔑", "Assign roles and control what each role may do"),
+                    new NavItem("Organization Approvals", "/admin/partners", true, "✅", "Approve, reject or deactivate community partner registrations"),
                     new NavItem("Manage Categories", "/admin/categories", true, "🗂️", "Add, rename and deactivate listing categories"),
-                    new NavItem("Review Reports", "#", false, "🚩", "Review escalated reports and cases"),
+                    new NavItem("Platform Content", "/admin/content", true, "🧾", "Search and act on listings, profiles and reviews"),
+                    new NavItem("Review Reports", "/admin/activity", true, "🚩", "Review escalated reports and cases"),
                     new NavItem("Generate Reports", "/admin/reports", true, "📊", "Usage and activity reports"),
-                    new NavItem("System Settings", "#", false, "⚙️", "Search radius, photo limits and other settings")
+                    new NavItem("System Activity", "/admin/activity", true, "📈", "New accounts, listings, exchanges and open cases"),
+                    new NavItem("System Settings", "/admin/settings", true, "⚙️", "Search radius, fulfillment methods and account policies"),
+                    new NavItem("Staff Accounts", "/admin/staff", true, "🧑‍💼", "Create Moderator, Support Coordinator and Administrator accounts")
             ),
 
             "community_user", List.of(
@@ -45,11 +49,11 @@ public class NavService {
 
             "moderator", List.of(
                     new NavItem("Reported Listings", "/moderator/reports", true, "🚩", "Review listings that have been reported"),
-                    new NavItem("Reported Users", "#", false, "👤", "Review reports about user conduct"),
-                    new NavItem("Reported Reviews", "#", false, "⭐", "Moderate reported ratings and comments"),
-                    new NavItem("Reported Messages", "#", false, "💬", "Review messages reported by users"),
+                    new NavItem("Reported Users", "/moderator/queue/user", true, "👤", "Review a person's conduct, warn, restrict or escalate"),
+                    new NavItem("Reported Reviews", "/moderator/queue/review", true, "⭐", "Moderate reported ratings and comments"),
+                    new NavItem("Reported Messages", "/moderator/queue/message", true, "💬", "Review messages reported by users"),
                     new NavItem("Moderation Cases", "#", false, "📁", "Create, update and close moderation cases"),
-                    new NavItem("Warnings and Restrictions", "#", false, "⛔", "Warn or temporarily restrict users"),
+                    new NavItem("Warnings and Restrictions", "/moderator/queue/user", true, "⛔", "Warn or temporarily restrict users"),
                     new NavItem("Escalations", "#", false, "⬆️", "Send issues to a coordinator or administrator")
             ),
 

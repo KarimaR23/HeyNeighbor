@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+    <h1>Community Partners</h1>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Saved.</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">Problem.</p>
+
+    <form class="filters" method="get" th:action="@{/admin/partners}">
+        <input type="search" name="q" th:value="${q}" placeholder="Search organization, owner or email" aria-label="Search partners">
+        <select name="status" aria-label="Approval status">
+            <option value="">All statuses</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:selected="${s == status}"
+                    th:text="${s + ' (' + (counts[s] != null ? counts[s] : 0) + ')'}">pending</option>
+        </select>
+        <button class="submit" type="submit">Search</button>
+        <a class="reset" th:href="@{/admin/partners}">Clear</a>
+    </form>
+
+    <p class="count"><strong th:text="${#lists.size(rows)}">0</strong> organization(s) found</p>
+
+    <div class="table-wrap" th:if="${!#lists.isEmpty(rows)}">
+        <table class="data">
+            <thead>
+            <tr><th>Organization</th><th>Type</th><th>Owner</th><th>City</th><th>Registered</th><th>Approval</th><th>Owner account</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${rows}">
+                <td th:text="${o.org_name}">Name</td>
+                <td th:text="${#strings.replace(o.org_type, '_', ' ')}">type</td>
+                <td><span th:text="${o.owner_name}">Owner</span><div class="muted small" th:text="${o.owner_email}">email</div></td>
+                <td><span th:text="${o.city}">City</span>, <span th:text="${o.state}">GA</span></td>
+                <td th:text="${#dates.format(o.created_at, 'MMM d, yyyy')}">Date</td>
+                <td><span class="pill" th:classappend="${'pill-' + o.approval_status}" th:text="${o.approval_status}">pending</span></td>
+                <td><span class="pill" th:classappend="${'pill-' + o.owner_status}" th:text="${o.owner_status}">active</span></td>
+                <td><a class="btn-grey" th:href="@{/admin/partners/{id}(id=${o.organization_id})}">Review</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(rows)}">No organizations match.</p>
+</main>
+
+</body>
+</html>

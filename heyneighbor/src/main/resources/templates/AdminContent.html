@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+    <h1>Platform Content</h1>
+    <p class="muted">Search listings, profiles and reviews. Nothing is deleted: an action changes the status and the owner is notified with your reason.</p>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Saved.</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">Problem.</p>
+
+    <form class="filters" method="get" th:action="@{/admin/content}">
+        <select name="type" aria-label="Kind of content">
+            <option th:each="t : ${types}" th:value="${t}" th:selected="${t == type}" th:text="${t}">listings</option>
+        </select>
+        <input type="search" name="q" th:value="${q}" placeholder="Search text or name" aria-label="Search content">
+        <select name="status" aria-label="Status">
+            <option value="">Any status</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}"></option>
+        </select>
+        <button class="submit" type="submit">Search</button>
+        <a class="reset" th:href="@{/admin/content(type=${type})}">Clear</a>
+    </form>
+
+    <p class="count"><strong th:text="${#lists.size(rows)}">0</strong> item(s) found</p>
+
+    <div class="table-wrap" th:if="${!#lists.isEmpty(rows)}">
+        <table class="data">
+            <thead>
+            <tr th:if="${type == 'listings'}"><th>Listing</th><th>Owner</th><th>Category</th><th>Status</th><th>Reports</th><th>Action</th></tr>
+            <tr th:if="${type == 'profiles'}"><th>Name</th><th>Role</th><th>Bio</th><th>Status</th><th>Reports</th><th>Action</th></tr>
+            <tr th:if="${type == 'reviews'}"><th>Review</th><th>By / about</th><th>Rating</th><th>Status</th><th>Reports</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rows}">
+                <th:block th:if="${type == 'listings'}">
+                    <td th:text="${r.title}">Title</td>
+                    <td th:text="${r.owner_name}">Owner</td>
+                    <td th:text="${r.category_name}">Food</td>
+                </th:block>
+                <th:block th:if="${type == 'profiles'}">
+                    <td><span th:text="${r.display_name}">Name</span><div class="muted small" th:text="${r.email}">email</div></td>
+                    <td th:text="${#strings.replace(r.role_name, '_', ' ')}">role</td>
+                    <td th:text="${r.bio != null} ? ${#strings.abbreviate(r.bio, 90)} : 'No bio'">Bio</td>
+                </th:block>
+                <th:block th:if="${type == 'reviews'}">
+                    <td th:text="${r.comment != null} ? ${#strings.abbreviate(r.comment, 90)} : 'No comment'">Comment</td>
+                    <td><span th:text="${r.author_name}">Author</span> &rarr; <span th:text="${r.about_name}">About</span></td>
+                    <td><span th:text="${r.overall_rating}">5</span>/5</td>
+                </th:block>
+                <td><span class="pill" th:classappend="${'pill-' + r.status}" th:text="${r.status}">active</span></td>
+                <td th:text="${r.report_count}">0</td>
+                <td>
+                    <form th:action="@{/admin/content/{type}/{id}/action(type=${type},id=${r.id})}" method="post" class="filters">
+                        <select name="action" aria-label="Action">
+                            <option value="clear_bio" th:if="${type == 'profiles'}">Clear bio</option>
+                            <option value="hide" th:if="${type != 'profiles' and r.status != 'hidden' and r.status != 'removed'}">Hide</option>
+                            <option value="remove" th:if="${type != 'profiles' and r.status != 'removed'}">Remove</option>
+                            <option value="restore" th:if="${type != 'profiles' and (r.status == 'hidden' or r.status == 'removed')}">Restore</option>
+                        </select>
+                        <input type="text" name="reason" maxlength="500" placeholder="Reason" aria-label="Reason" required>
+                        <button class="btn-grey" type="submit">Apply</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(rows)}">Nothing matches your search.</p>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+  <h1>System Activity</h1>
+
+  <form class="filters" method="get" th:action="@{/admin/activity}">
+    <select name="days" aria-label="Period">
+      <option th:each="p : ${periods}" th:value="${p}" th:selected="${p == days}"
+              th:text="${p == 1 ? 'Last 24 hours' : 'Last ' + p + ' days'}">Last 7 days</option>
+    </select>
+    <button class="submit" type="submit">Show</button>
+  </form>
+
+  <div class="stat-row">
+    <div class="stat"><span class="stat-label">New accounts</span><strong class="stat-value" th:text="${s.new_accounts}">0</strong></div>
+    <div class="stat"><span class="stat-label">New listings</span><strong class="stat-value" th:text="${s.new_listings}">0</strong></div>
+    <div class="stat"><span class="stat-label">New requests</span><strong class="stat-value" th:text="${s.new_requests}">0</strong></div>
+    <div class="stat"><span class="stat-label">New exchanges</span><strong class="stat-value" th:text="${s.new_exchanges}">0</strong></div>
+    <div class="stat"><span class="stat-label">Completed exchanges</span><strong class="stat-value" th:text="${s.completed_exchanges}">0</strong></div>
+    <div class="stat"><span class="stat-label">New support cases</span><strong class="stat-value" th:text="${s.new_support_cases}">0</strong></div>
+    <div class="stat"><span class="stat-label">New moderation cases</span><strong class="stat-value" th:text="${s.new_moderation_cases}">0</strong></div>
+  </div>
+
+  <section class="panel">
+    <h2>Needs attention now</h2>
+    <dl class="kv">
+      <dt>Accounts waiting for approval</dt><dd><a th:href="@{/admin/users(status='pending')}" th:text="${s.pending_accounts}">0</a></dd>
+      <dt>Partner registrations to review</dt><dd><a th:href="@{/admin/partners(status='pending')}" th:text="${s.pending_partners}">0</a></dd>
+      <dt>Open reports</dt><dd th:text="${s.open_reports}">0</dd>
+      <dt>Open moderation cases</dt><dd th:text="${s.open_moderation_cases}">0</dd>
+      <dt>Escalated moderation cases</dt><dd th:text="${s.escalated_cases}">0</dd>
+      <dt>Unresolved support cases</dt><dd th:text="${s.open_support_cases}">0</dd>
+      <dt>Active restrictions</dt><dd th:text="${s.active_restrictions}">0</dd>
+      <dt>Active listings</dt><dd th:text="${s.active_listings}">0</dd>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Escalated by moderators</h2>
+    <div class="table-wrap" th:if="${!#lists.isEmpty(escalations)}">
+      <table class="data">
+        <thead><tr><th>Case</th><th>Moderator</th><th>Escalated to</th><th>Reason</th><th>When</th></tr></thead>
+        <tbody>
+        <tr th:each="e : ${escalations}">
+          <td th:text="${e.title}">Case</td>
+          <td th:text="${e.moderator_name}">Moderator</td>
+          <td th:text="${e.escalated_to != null} ? ${#strings.replace(e.escalated_to, '_', ' ')} : ''">administrator</td>
+          <td th:text="${e.escalation_reason}">Reason</td>
+          <td th:text="${#dates.format(e.escalated_at, 'MMM d, yyyy h:mm a')}">Date</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(escalations)}">Nothing has been escalated.</p>
+  </section>
+
+  <div class="detail-grid">
+    <section class="panel">
+      <h2>Latest accounts</h2>
+      <ul class="plain-list">
+        <li th:each="a : ${accounts}">
+          <strong th:text="${a.display_name}">Name</strong>
+          <span class="muted small" th:text="${#strings.replace(a.role_name, '_', ' ')}">role</span>
+          <span class="pill" th:classappend="${'pill-' + a.account_status}" th:text="${a.account_status}">active</span>
+          <span class="muted small" th:text="${#dates.format(a.created_at, 'MMM d')}">Date</span>
+        </li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>Latest listings</h2>
+      <ul class="plain-list">
+        <li th:each="l : ${listings}">
+          <strong th:text="${l.title}">Title</strong> by <span th:text="${l.owner_name}">Owner</span>
+          <span class="pill" th:classappend="${'pill-' + l.listing_status}" th:text="${l.listing_status}">active</span>
+        </li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>Latest exchanges</h2>
+      <ul class="plain-list" th:if="${!#lists.isEmpty(exchanges)}">
+        <li th:each="x : ${exchanges}">
+          <strong th:text="${x.title}">Listing</strong>:
+          <span th:text="${x.provider_name}">A</span> &rarr; <span th:text="${x.receiver_name}">B</span>
+          <span class="pill" th:classappend="${'pill-' + x.exchange_status}" th:text="${x.exchange_status}">completed</span>
+        </li>
+      </ul>
+      <p class="muted" th:if="${#lists.isEmpty(exchanges)}">No exchanges yet.</p>
+    </section>
+    <section class="panel">
+      <h2>Latest support cases</h2>
+      <ul class="plain-list" th:if="${!#lists.isEmpty(supportCases)}">
+        <li th:each="c : ${supportCases}">
+          <strong th:text="${c.subject}">Subject</strong> from <span th:text="${c.requester_name}">Name</span>
+          <span class="pill" th:classappend="${'pill-' + c.status}" th:text="${c.status}">open</span>
+        </li>
+      </ul>
+      <p class="muted" th:if="${#lists.isEmpty(supportCases)}">No support cases yet.</p>
+    </section>
+    <section class="panel">
+      <h2>Latest moderation cases</h2>
+      <ul class="plain-list" th:if="${!#lists.isEmpty(moderationCases)}">
+        <li th:each="c : ${moderationCases}">
+          <strong th:text="${c.title}">Case</strong> (<span th:text="${c.moderator_name}">Moderator</span>)
+          <span class="pill" th:classappend="${'pill-' + c.case_status}" th:text="${c.case_status}">closed</span>
+        </li>
+      </ul>
+      <p class="muted" th:if="${#lists.isEmpty(moderationCases)}">No moderation cases yet.</p>
+    </section>
+  </div>
+</main>
+
+</body>
+</html>

@@ -28,6 +28,26 @@ class AccessRulesTest {
     }
 
     @Test
+    void newAdministratorScreensHaveTheirOwnPermissions() {
+        assertEquals("role.change", AccessRules.requiredPermission("/admin/roles").orElseThrow());
+        assertEquals("role.change", AccessRules.requiredPermission("/admin/roles/assign/7").orElseThrow());
+        assertEquals("organization.approve", AccessRules.requiredPermission("/admin/partners").orElseThrow());
+        assertEquals("organization.approve", AccessRules.requiredPermission("/admin/partners/3/status").orElseThrow());
+        assertEquals("content.manage", AccessRules.requiredPermission("/admin/content").orElseThrow());
+        assertEquals("setting.update", AccessRules.requiredPermission("/admin/settings").orElseThrow());
+        assertEquals("setting.update", AccessRules.requiredPermission("/admin/settings/value").orElseThrow());
+        assertEquals("activity.view", AccessRules.requiredPermission("/admin/activity").orElseThrow());
+        assertEquals("staff.manage", AccessRules.requiredPermission("/admin/staff").orElseThrow());
+    }
+
+    @Test
+    void postingAListingNeedsThePostPermission() {
+        assertEquals("listing.create", AccessRules.requiredPermission("/community/listings/new").orElseThrow());
+        assertEquals("listing.create", AccessRules.requiredPermission("/partner/listings/new").orElseThrow());
+        assertEquals("listing.browse", AccessRules.requiredPermission("/community/listings/12").orElseThrow());
+    }
+
+    @Test
     void similarLookingPathsAreNotProtectedByAPrefixRule() {
         assertTrue(AccessRules.requiredPermission("/administrator").isEmpty());
         assertTrue(AccessRules.requiredPermission("/supporters").isEmpty());
@@ -35,10 +55,12 @@ class AccessRulesTest {
     }
 
     @Test
-    void onlyDashboardAndLogoutAreOpenToEveryoneSignedIn() {
+    void onlyDashboardLogoutAndListingPhotosAreOpenToEveryoneSignedIn() {
         assertTrue(AccessRules.isCommon("/dashboard"));
         assertTrue(AccessRules.isCommon("/logout"));
+        assertTrue(AccessRules.isCommon("/listing-uploads/photo.jpg"));
         assertFalse(AccessRules.isCommon("/admin"));
+        assertFalse(AccessRules.isCommon("/listing-uploads"));
     }
 
     @Test
@@ -69,5 +91,7 @@ class AccessRulesTest {
     void moderatorReviewPagesNeedTheModeratorPermission() {
         assertEquals("report.view_listing", AccessRules.requiredPermission("/moderator/reports/3").orElseThrow());
         assertEquals("report.view_listing", AccessRules.requiredPermission("/moderator/reports/3/decision").orElseThrow());
+        assertEquals("report.view_listing", AccessRules.requiredPermission("/moderator/queue/review").orElseThrow());
+        assertEquals("report.view_listing", AccessRules.requiredPermission("/moderator/queue/message/8/decision").orElseThrow());
     }
 }

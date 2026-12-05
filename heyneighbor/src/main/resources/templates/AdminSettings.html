@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+  <h1>System Settings</h1>
+
+  <p class="alert ok" th:if="${message}" th:text="${message}">Saved.</p>
+  <p class="alert error" th:if="${error}" th:text="${error}">Problem.</p>
+
+  <section class="panel">
+    <h2>Settings</h2>
+    <p class="muted">Search limits, listing rules and account policies. Each change records who made it and when.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Setting</th><th>Description</th><th>Value</th><th>Last changed</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${settings}">
+          <td th:text="${s.setting_key}">key</td>
+          <td th:text="${s.description}">Description</td>
+          <td>
+            <form th:action="@{/admin/settings/value}" method="post" class="filters">
+              <input type="hidden" name="key" th:value="${s.setting_key}">
+              <select name="value" th:if="${s.value_type == 'boolean'}" aria-label="Value">
+                <option value="true" th:selected="${s.setting_value == 'true'}">true</option>
+                <option value="false" th:selected="${s.setting_value == 'false'}">false</option>
+              </select>
+              <input type="text" name="value" th:unless="${s.value_type == 'boolean'}"
+                     th:value="${s.setting_value}" maxlength="500" aria-label="Value">
+              <button class="btn-grey" type="submit">Save</button>
+            </form>
+          </td>
+          <td>
+            <span th:text="${#dates.format(s.updated_at, 'MMM d, yyyy')}">Date</span>
+            <div class="muted small" th:if="${s.updated_by != null}" th:text="'by ' + ${s.updated_by}">by Admin</div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Fulfillment methods</h2>
+    <p class="muted">How an exchange is handed over. Inactive methods cannot be chosen for new listings.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Method</th><th>Description</th><th>Listings</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="m : ${methods}">
+          <td th:text="${m.method_name}">pickup</td>
+          <td th:text="${m.description}">Description</td>
+          <td th:text="${m.listing_count}">0</td>
+          <td><span class="pill" th:classappend="${m.is_active} ? 'pill-active' : 'pill-deactivated'"
+                    th:text="${m.is_active} ? 'active' : 'inactive'">active</span></td>
+          <td>
+            <form th:action="@{/admin/settings/methods/{id}/{state}(id=${m.method_id},state=${m.is_active ? 'deactivate' : 'activate'})}" method="post">
+              <button class="btn-grey" type="submit" th:text="${m.is_active} ? 'Deactivate' : 'Activate'">Deactivate</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <form th:action="@{/admin/settings/methods}" method="post" class="filters">
+      <input type="text" name="name" maxlength="40" placeholder="New method name" aria-label="Method name" required>
+      <input type="text" name="description" placeholder="Description (optional)" aria-label="Description">
+      <button class="submit" type="submit">Add method</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Listing statuses</h2>
+    <p class="muted">The statuses a listing can have. These are built into the database; the status a new listing starts with is the setting <strong>listing.default_status</strong> above.</p>
+    <p><span class="pill" th:each="s : ${listingStatuses}" th:classappend="${'pill-' + s}" th:text="${s}">active</span></p>
+  </section>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+    <h1 th:text="${pageTitle}">Reported Reviews</h1>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Saved.</p>
+    <p class="alert error" th:if="${error}" th:text="${error}">Problem.</p>
+
+    <form class="filters" method="get" th:action="@{/moderator/queue/{type}(type=${type})}">
+        <select name="status" aria-label="Report status">
+            <option value="">Open and in review</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}"></option>
+            <option value="all" th:selected="${status == 'all'}">All statuses</option>
+        </select>
+        <select name="reason" aria-label="Reason">
+            <option value="">Any reason</option>
+            <option th:each="x : ${reasons}" th:value="${x}" th:text="${x}" th:selected="${x == reason}"></option>
+        </select>
+        <button class="submit" type="submit">Filter</button>
+        <a class="reset" th:href="@{/moderator/queue/{type}(type=${type})}">Clear</a>
+    </form>
+
+    <p class="count"><strong th:text="${#lists.size(rows)}">0</strong> report(s) found</p>
+
+    <div class="table-wrap" th:if="${!#lists.isEmpty(rows)}">
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Report</th>
+                <th th:text="${type == 'user'} ? 'Reported user' : 'Written by'">Written by</th>
+                <th th:text="${type == 'user'} ? 'Profile' : 'Content'">Content</th>
+                <th>Reason</th>
+                <th>Reported by</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${rows}">
+                <td th:text="'#' + ${r.report_id}">#1</td>
+                <td th:text="${r.subject_name}">Name</td>
+                <td>
+                    <span th:text="${r.content != null} ? ${#strings.abbreviate(r.content, 90)} : 'No text'">Text</span>
+                    <div class="muted small" th:if="${type != 'user'}">
+                        Content: <span class="pill" th:classappend="${'pill-' + r.content_status}" th:text="${r.content_status}">visible</span>
+                    </div>
+                </td>
+                <td><span class="pill pill-reason" th:text="${r.reason}">spam</span></td>
+                <td th:text="${r.reporter_name}">Reporter</td>
+                <td>
+                    <span class="pill" th:classappend="${'pill-' + r.report_status}" th:text="${r.report_status}">open</span>
+                    <div class="muted small" th:if="${r.escalated_to != null}">Escalated to <span th:text="${#strings.replace(r.escalated_to, '_', ' ')}">role</span></div>
+                </td>
+                <td th:text="${#dates.format(r.created_at, 'MMM d, yyyy')}">Date</td>
+                <td><a class="btn-grey" th:href="@{/moderator/queue/{type}/{id}(type=${type},id=${r.report_id})}">Review</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(rows)}">No reports match.</p>
+</main>
+
+</body>
+</html>

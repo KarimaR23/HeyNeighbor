@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+    <h1>Staff Accounts</h1>
+
+    <p class="alert ok" th:if="${message}" th:text="${message}">Saved.</p>
+    <div class="alert error" th:if="${errors != null and !#lists.isEmpty(errors)}" role="alert">
+        <ul class="error-list"><li th:each="e : ${errors}" th:text="${e}">Problem</li></ul>
+    </div>
+
+    <section class="panel">
+        <h2>Add a staff account</h2>
+        <form th:action="@{/admin/staff}" method="post" class="stack" autocomplete="off">
+            <label for="displayName">Name</label>
+            <input id="displayName" type="text" name="displayName" maxlength="100" th:value="${form.displayName}" required>
+
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" maxlength="255" th:value="${form.email}" required>
+
+            <label for="role">Role</label>
+            <select id="role" name="role">
+                <option th:each="r : ${roles}" th:value="${r}" th:selected="${r == form.role}"
+                        th:text="${#strings.replace(r, '_', ' ')}">moderator</option>
+            </select>
+
+            <label for="password" th:text="'Temporary password (at least ' + ${minPassword} + ' characters)'">Temporary password</label>
+            <input id="password" type="password" name="password" maxlength="72" autocomplete="new-password" required>
+
+            <button class="submit" type="submit">Create account</button>
+        </form>
+    </section>
+
+    <h2>Current staff</h2>
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Added by</th><th>Added</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${rows}">
+                <td th:text="${r.display_name}">Name</td>
+                <td th:text="${r.email}">email</td>
+                <td th:text="${#strings.replace(r.role_name, '_', ' ')}">role</td>
+                <td><span class="pill" th:classappend="${'pill-' + r.account_status}" th:text="${r.account_status}">active</span></td>
+                <td th:text="${r.created_by != null} ? ${r.created_by} : 'Sample data'">Admin</td>
+                <td th:text="${#dates.format(r.created_at, 'MMM d, yyyy')}">Date</td>
+                <td><a class="btn-grey" th:href="@{/admin/users/{id}(id=${r.user_id})}">Manage</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+</body>
+</html>

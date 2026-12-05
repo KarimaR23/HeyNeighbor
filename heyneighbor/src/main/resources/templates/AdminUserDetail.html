@@ -43,6 +43,7 @@
         </dl>
     </section>
 
+    <!-- Activate: pending or deactivated (note optional), suspended or banned (reason required) -->
     <section class="panel" th:if="${account.account_status == 'pending' or account.account_status == 'deactivated'}">
         <h2>Activate this account</h2>
         <p class="muted">The person will be able to sign in again.</p>
@@ -51,6 +52,17 @@
             <label for="activate-reason">Note (optional)</label>
             <textarea id="activate-reason" name="reason" rows="2" maxlength="500"></textarea>
             <button class="submit" type="submit">Activate account</button>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${account.account_status == 'suspended' or account.account_status == 'banned'}">
+        <h2>Reinstate this account</h2>
+        <p class="muted">This account is <strong th:text="${account.account_status}">suspended</strong>. Reinstating makes it active again.</p>
+        <form th:action="@{/admin/account-status/{id}(id=${account.user_id})}" method="post" class="stack">
+            <input type="hidden" name="action" value="activate">
+            <label for="reinstate-reason">Reason (required)</label>
+            <textarea id="reinstate-reason" name="reason" rows="2" maxlength="500" required></textarea>
+            <button class="submit" type="submit">Reinstate account</button>
         </form>
     </section>
 
@@ -65,10 +77,46 @@
         </form>
     </section>
 
-    <p class="muted" th:if="${account.account_status == 'active' and isSelf}">This is your own account, so it cannot be deactivated here.</p>
-    <p class="muted" th:if="${account.account_status == 'suspended' or account.account_status == 'banned'}">
-        This account is <strong th:text="${account.account_status}">suspended</strong>. Suspended and banned accounts are handled through moderation, so they cannot be activated or deactivated here.
-    </p>
+    <section class="panel" th:if="${account.account_status == 'active' and !isSelf}">
+        <h2>Suspend this account</h2>
+        <p class="muted">A suspension is a penalty for breaking the rules. The person is signed out until the account is reinstated.</p>
+        <form th:action="@{/admin/account-status/{id}(id=${account.user_id})}" method="post" class="stack">
+            <input type="hidden" name="action" value="suspend">
+            <label for="suspend-reason">Reason (required)</label>
+            <textarea id="suspend-reason" name="reason" rows="3" maxlength="500" required></textarea>
+            <button class="submit danger" type="submit">Suspend account</button>
+        </form>
+    </section>
+
+    <section class="panel" th:if="${account.account_status != 'banned' and !isSelf}">
+        <h2>Ban this account</h2>
+        <p class="muted">A ban is for serious or repeated violations. The person cannot sign in.</p>
+        <form th:action="@{/admin/account-status/{id}(id=${account.user_id})}" method="post" class="stack">
+            <input type="hidden" name="action" value="ban">
+            <label for="ban-reason">Reason (required)</label>
+            <textarea id="ban-reason" name="reason" rows="3" maxlength="500" required></textarea>
+            <button class="submit danger" type="submit"
+                    onclick="return confirm('Ban this account?');">Ban account</button>
+        </form>
+    </section>
+
+    <p class="muted" th:if="${isSelf}">This is your own account, so its status and role cannot be changed here.</p>
+
+    <!-- Role -->
+    <section class="panel" th:if="${!isSelf}">
+        <h2>Role</h2>
+        <p class="muted" th:if="${roleLocked}">Community Partner accounts are created through partner registration, so their role cannot be changed.</p>
+        <form th:unless="${roleLocked}" th:action="@{/admin/roles/assign/{id}(id=${account.user_id})}" method="post" class="stack">
+            <label for="role">Change role to</label>
+            <select id="role" name="role">
+                <option th:each="r : ${roleOptions}"
+                        th:unless="${r.role_name == 'community_partner'}"
+                        th:value="${r.role_name}" th:selected="${r.role_name == account.role_name}"
+                        th:text="${#strings.replace(r.role_name, '_', ' ')}">role</option>
+            </select>
+            <button class="submit" type="submit">Save role</button>
+        </form>
+    </section>
 </main>
 
 </body>

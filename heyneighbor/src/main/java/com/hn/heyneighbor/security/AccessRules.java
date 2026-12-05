@@ -21,6 +21,12 @@ public final class AccessRules {
             new Rule("/admin/categories", "category.manage"),
             new Rule("/admin/reports", "report.generate"),
             new Rule("/admin/account-status", "account.change_status"),
+            new Rule("/admin/roles", "role.change"),
+            new Rule("/admin/partners", "organization.approve"),
+            new Rule("/admin/content", "content.manage"),
+            new Rule("/admin/settings", "setting.update"),
+            new Rule("/admin/activity", "activity.view"),
+            new Rule("/admin/staff", "staff.manage"),
             new Rule("/admin", "user.list"),
             new Rule("/community", "listing.browse"),
             new Rule("/partner", "request.view_org"),
@@ -46,6 +52,7 @@ public final class AccessRules {
         return COMMON.contains(path)
                 || path.startsWith("/listing-uploads/");
     }
+
     /** Paths with path parameters, encoded characters or doubled slashes are never allowed. */
     public static boolean isSuspicious(String path) {
         return path.contains(";") || path.contains("%") || path.contains("//") || path.contains("..");
