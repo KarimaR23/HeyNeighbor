@@ -181,16 +181,74 @@ public class SupportController {
         return "SupportRequests";
     }
 
+
+
+    /*
+     * ⚖️ Exchange Disputes
+     */
+    @GetMapping("/support/exchange-disputes")
+    public String exchangeDisputes(
+            @RequestParam(required = false) String search,
+            Model model) {
+
+        model.addAttribute(
+                "pageTitle",
+                "⚖️ Exchange Disputes"
+        );
+
+        model.addAttribute(
+                "search",
+                search
+        );
+
+        model.addAttribute(
+                "rows",
+                support.searchSupportRequestsByType(
+                        search,
+                        "dispute"
+                )
+        );
+
+        return "SupportRequests";
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     @PostMapping("/support/update-status")
     public String updateStatus(
             @RequestParam int supportRequestId,
             @RequestParam String status,
-            @RequestParam(required = false) String resolutionSummary) {
+            @RequestParam(required = false) String resolutionSummary,
+            @RequestParam(required = false) String recommendedResolution,
+            @RequestParam(required = false) Integer escalatedToRoleId,
+            @RequestParam(required = false) String escalationReason) {
 
         support.updateRequest(
                 supportRequestId,
                 status,
-                resolutionSummary
+                resolutionSummary,
+                recommendedResolution,
+                escalatedToRoleId,
+                escalationReason
         );
 
         return "redirect:/support/requests";

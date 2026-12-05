@@ -163,35 +163,108 @@
                        name="supportRequestId"
                        th:value="${r.support_request_id}" />
 
+
+
+
+
+
+
+
                 <label>
-                    <strong>💬 Coordinator Response</strong>
+                    <strong>💬 Resolution Summary</strong>
                 </label>
 
                 <textarea
                         name="resolutionSummary"
                         rows="4"
-                        placeholder="Enter your response or resolution..."
+                        placeholder="Document the dispute findings..."
                         style="
-                        width:100%;
-                        margin-top:8px;
-                        margin-bottom:15px;
-                        padding:12px;
-                        border-radius:10px;
-                        border:1px solid #d1d5db;
-                        resize:vertical;"></textarea>
+        width:100%;
+        margin-top:8px;
+        margin-bottom:15px;
+        padding:12px;
+        border-radius:10px;
+        border:1px solid #d1d5db;
+        resize:vertical;"></textarea>
+
+                <div th:if="${r.request_type == 'dispute'}">
+
+                    <label>
+                        <strong>⚖️ Recommended Resolution</strong>
+                    </label>
+
+                    <textarea
+                            name="recommendedResolution"
+                            rows="3"
+                            placeholder="Enter recommended resolution..."
+                            style="
+            width:100%;
+            margin-top:8px;
+            margin-bottom:15px;
+            padding:12px;
+            border-radius:10px;
+            border:1px solid #d1d5db;
+            resize:vertical;"></textarea>
+
+                    <label>
+                        <strong>🚨 Escalate To</strong>
+                    </label>
+
+                    <select
+                            name="escalatedToRoleId"
+                            style="
+            width:100%;
+            margin-top:8px;
+            margin-bottom:15px;
+            padding:10px;
+            border-radius:8px;
+            border:1px solid #d1d5db;">
+
+                        <option value="">
+                            None
+                        </option>
+
+                        <option value="3">
+                            Community Moderator
+                        </option>
+
+                        <option value="5">
+                            Administrator
+                        </option>
+
+                    </select>
+
+                    <label>
+                        <strong>📝 Escalation Reason</strong>
+                    </label>
+
+                    <textarea
+                            name="escalationReason"
+                            rows="3"
+                            placeholder="Reason for escalation..."
+                            style="
+            width:100%;
+            margin-top:8px;
+            margin-bottom:15px;
+            padding:12px;
+            border-radius:10px;
+            border:1px solid #d1d5db;
+            resize:vertical;"></textarea>
+
+                </div>
 
                 <div style="
-                     display:flex;
-                     gap:10px;
-                     flex-wrap:wrap;
-                     align-items:center;">
+     display:flex;
+     gap:10px;
+     flex-wrap:wrap;
+     align-items:center;">
 
                     <select
                             name="status"
                             style="
-                            padding:10px;
-                            border-radius:8px;
-                            border:1px solid #d1d5db;">
+            padding:10px;
+            border-radius:8px;
+            border:1px solid #d1d5db;">
 
                         <option value="open">📬 Open</option>
 
@@ -207,17 +280,26 @@
 
                     <button type="submit"
                             style="
-                            background:#2563eb;
-                            color:white;
-                            border:none;
-                            padding:12px 20px;
-                            border-radius:10px;
-                            font-weight:bold;
-                            cursor:pointer;">
-                        🚀 Update Request
+            background:#2563eb;
+            color:white;
+            border:none;
+            padding:12px 20px;
+            border-radius:10px;
+            font-weight:bold;
+            cursor:pointer;">
+                        ⚖️ Update Dispute
                     </button>
 
                 </div>
+
+
+
+
+
+
+
+
+
 
             </form>
 

@@ -118,7 +118,10 @@ public class SupportRepository {
     public void updateRequest(
             int supportRequestId,
             String status,
-            String resolutionSummary) {
+            String resolutionSummary,
+            String recommendedResolution,
+            Integer escalatedToRoleId,
+            String escalationReason) {
 
         jdbc.update(
                 """
@@ -126,11 +129,17 @@ public class SupportRepository {
                 SET
                     status = ?,
                     resolution_summary = ?,
+                    recommended_resolution = ?,
+                    escalated_to_role_id = ?,
+                    escalation_reason = ?,
                     updated_at = NOW()
                 WHERE support_request_id = ?
                 """,
                 status,
                 resolutionSummary,
+                recommendedResolution,
+                escalatedToRoleId,
+                escalationReason,
                 supportRequestId
         );
     }

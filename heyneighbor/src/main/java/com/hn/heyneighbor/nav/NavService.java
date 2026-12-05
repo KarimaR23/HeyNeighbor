@@ -72,7 +72,13 @@ public class NavService {
                             "Help connect users with community partner resources"
                     ),
 
-                    new NavItem("⚖️ Disputes", "#", false, "⚖️", "Exchange disputes and recommended resolutions"),
+                    new NavItem(
+                            "⚖️ Exchange Disputes",
+                            "/support/exchange-disputes",
+                            true,
+                            "⚖️",
+                            "Review and resolve disputed exchanges"
+                    ),
 
                     new NavItem("🔁 Role Change Requests", "#", false, "🔁", "Requests routed to an administrator"),
 
