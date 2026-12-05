@@ -65,6 +65,56 @@ public class SupportRepository {
         );
     }
 
+    public List<Map<String, Object>> searchSupportRequestsByType(
+            String search,
+            String requestType) {
+
+        if (search == null || search.isBlank()) {
+
+            return jdbc.queryForList(
+                    """
+                    SELECT
+                        support_request_id,
+                        subject,
+                        request_type,
+                        status,
+                        priority,
+                        resolution_summary,
+                        created_at
+                    FROM support_request
+                    WHERE request_type = ?
+                    ORDER BY created_at DESC
+                    LIMIT 200
+                    """,
+                    requestType
+            );
+        }
+
+        return jdbc.queryForList(
+                """
+                SELECT
+                    support_request_id,
+                    subject,
+                    request_type,
+                    status,
+                    priority,
+                    resolution_summary,
+                    created_at
+                FROM support_request
+                WHERE request_type = ?
+                AND (
+                    LOWER(subject) LIKE LOWER(?)
+                    OR LOWER(description) LIKE LOWER(?)
+                )
+                ORDER BY created_at DESC
+                LIMIT 200
+                """,
+                requestType,
+                "%" + search + "%",
+                "%" + search + "%"
+        );
+    }
+
     public void updateRequest(
             int supportRequestId,
             String status,

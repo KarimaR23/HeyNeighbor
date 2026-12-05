@@ -21,17 +21,22 @@ public class SupportController {
             @RequestParam(required = false) String search,
             Model model) {
 
-        model.addAttribute("pageTitle",
-                "Open Support Requests");
+        model.addAttribute(
+                "pageTitle",
+                "Open Support Requests"
+        );
 
-        model.addAttribute("search",
-                search);
+        model.addAttribute(
+                "search",
+                search
+        );
 
         model.addAttribute(
                 "rows",
                 support.searchSupportRequests(
                         search,
-                        "open")
+                        "open"
+                )
         );
 
         return "SupportRequests";
@@ -42,17 +47,22 @@ public class SupportController {
             @RequestParam(required = false) String search,
             Model model) {
 
-        model.addAttribute("pageTitle",
-                "In Progress Support Requests");
+        model.addAttribute(
+                "pageTitle",
+                "In Progress Support Requests"
+        );
 
-        model.addAttribute("search",
-                search);
+        model.addAttribute(
+                "search",
+                search
+        );
 
         model.addAttribute(
                 "rows",
                 support.searchSupportRequests(
                         search,
-                        "in_progress")
+                        "in_progress"
+                )
         );
 
         return "SupportRequests";
@@ -63,17 +73,82 @@ public class SupportController {
             @RequestParam(required = false) String search,
             Model model) {
 
-        model.addAttribute("pageTitle",
-                "Resolved Support Requests");
+        model.addAttribute(
+                "pageTitle",
+                "Resolved Support Requests"
+        );
 
-        model.addAttribute("search",
-                search);
+        model.addAttribute(
+                "search",
+                search
+        );
 
         model.addAttribute(
                 "rows",
                 support.searchSupportRequests(
                         search,
-                        "resolved")
+                        "resolved"
+                )
+        );
+
+        return "SupportRequests";
+    }
+
+    /*
+     * 🚚 Exchange Assistance
+     * request_type = exchange_problem
+     */
+    @GetMapping("/support/exchange-assistance")
+    public String exchangeAssistance(
+            @RequestParam(required = false) String search,
+            Model model) {
+
+        model.addAttribute(
+                "pageTitle",
+                "🚚 Exchange Assistance"
+        );
+
+        model.addAttribute(
+                "search",
+                search
+        );
+
+        model.addAttribute(
+                "rows",
+                support.searchSupportRequestsByType(
+                        search,
+                        "exchange_problem"
+                )
+        );
+
+        return "SupportRequests";
+    }
+
+    /*
+     * 🔐 Account Assistance
+     * request_type = account_problem
+     */
+    @GetMapping("/support/account-assistance")
+    public String accountAssistance(
+            @RequestParam(required = false) String search,
+            Model model) {
+
+        model.addAttribute(
+                "pageTitle",
+                "🔐 Account Assistance"
+        );
+
+        model.addAttribute(
+                "search",
+                search
+        );
+
+        model.addAttribute(
+                "rows",
+                support.searchSupportRequestsByType(
+                        search,
+                        "account_problem"
+                )
         );
 
         return "SupportRequests";

@@ -54,17 +54,23 @@ public class NavService {
             ),
 
             "support_coordinator", List.of(
-                    new NavItem("Open Support Requests", "/support/requests", true, "🎧", "Search and browse requests that need help"),
-                    new NavItem("Disputes", "#", false, "⚖️", "Exchange disputes and recommended resolutions"),
-                    new NavItem("Partner Assistance", "#", false, "🏢", "Help for community partners"),
-                    new NavItem("Account Assistance", "#", false, "🔑", "Help users with account and application issues"),
-                    new NavItem("Role Change Requests", "#", false, "🔁", "Requests routed to an administrator"),
-                    new NavItem("Support Reports", "#", false, "📊", "View recurring support issues and trends"),
-                    new NavItem("Escalations", "#", false, "⬆️", "Send a request to a moderator or administrator")
+                    new NavItem("📬 Open Support Requests", "/support/requests", true, "🎧", "Search and browse requests that need help"),
+
+                    new NavItem("🚚 Exchange Assistance", "/support/exchange-assistance", true, "🚚", "Help resolve pickup, drop-off and exchange issues"),
+
+                    new NavItem("🔐 Account Assistance", "/support/account-assistance", true, "🔐", "Help users with account and application problems"),
+
+                    new NavItem("🏢 Partner Assistance", "#", false, "🏢", "Help for community partners"),
+
+                    new NavItem("⚖️ Disputes", "#", false, "⚖️", "Exchange disputes and recommended resolutions"),
+
+                    new NavItem("🔁 Role Change Requests", "#", false, "🔁", "Requests routed to an administrator"),
+
+                    new NavItem("📊 Support Reports", "#", false, "📊", "View recurring support issues and trends"),
+
+                    new NavItem("⬆️ Escalations", "#", false, "⬆️", "Send a request to a moderator or administrator")
             )
-
     );
-
     public List<NavItem> forRole(String roleName) {
         return NAV.getOrDefault(roleName, List.of());
     }
