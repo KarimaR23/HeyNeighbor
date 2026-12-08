@@ -143,4 +143,34 @@ public class SupportRepository {
                 supportRequestId
         );
     }
+
+    public int getStatusCount(String status) {
+
+        Integer count = jdbc.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM support_request
+                WHERE status = ?
+                """,
+                Integer.class,
+                status
+        );
+
+        return count == null ? 0 : count;
+    }
+
+    public int getRequestTypeCount(String requestType) {
+
+        Integer count = jdbc.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM support_request
+                WHERE request_type = ?
+                """,
+                Integer.class,
+                requestType
+        );
+
+        return count == null ? 0 : count;
+    }
 }

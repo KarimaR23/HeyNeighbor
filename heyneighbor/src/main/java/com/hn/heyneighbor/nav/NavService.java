@@ -99,8 +99,8 @@ public class NavService {
 
                     new NavItem(
                             "📊 Support Reports",
-                            "#",
-                            false,
+                            "/support/reports",
+                            true,
                             "📊",
                             "View recurring support issues and trends"
                     )

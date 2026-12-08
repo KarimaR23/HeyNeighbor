@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{Fragments :: head(${pageTitle})}">
+    <title>Support Reports</title>
+</head>
+
+<body>
+
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+
+    <div style="margin-bottom:24px;">
+
+        <h1 style="margin-bottom:6px;">
+            📊 Support Reports
+        </h1>
+
+        <p style="color:#666;">
+            Review support activity and identify recurring issues.
+        </p>
+
+    </div>
+
+    <h2 style="margin-bottom:16px;">
+        Case Status Overview
+    </h2>
+
+    <div style="
+         display:grid;
+         grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+         gap:20px;
+         margin-bottom:35px;">
+
+        <a th:href="@{/support/requests}"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="
+                 padding:24px;
+                 background:white;
+                 border-radius:16px;
+                 box-shadow:0 4px 12px rgba(0,0,0,.08);">
+
+                <h3>📬 Open Requests</h3>
+
+                <div style="
+                     font-size:36px;
+                     font-weight:bold;
+                     color:#2563eb;"
+                     th:text="${openCount}">
+                    0
+                </div>
+
+            </div>
+
+        </a>
+
+        <a th:href="@{/support/in-progress}"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="
+                 padding:24px;
+                 background:white;
+                 border-radius:16px;
+                 box-shadow:0 4px 12px rgba(0,0,0,.08);">
+
+                <h3>🛠️ In Progress</h3>
+
+                <div style="
+                     font-size:36px;
+                     font-weight:bold;
+                     color:#f59e0b;"
+                     th:text="${inProgressCount}">
+                    0
+                </div>
+
+            </div>
+
+        </a>
+
+        <a th:href="@{/support/resolved}"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="
+                 padding:24px;
+                 background:white;
+                 border-radius:16px;
+                 box-shadow:0 4px 12px rgba(0,0,0,.08);">
+
+                <h3>✅ Resolved</h3>
+
+                <div style="
+                     font-size:36px;
+                     font-weight:bold;
+                     color:#22c55e;"
+                     th:text="${resolvedCount}">
+                    0
+                </div>
+
+            </div>
+
+        </a>
+
+    </div>
+
+    <h2 style="margin-bottom:16px;">
+        Common Support Problems
+    </h2>
+
+    <div style="
+         display:grid;
+         grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+         gap:20px;">
+
+        <a th:href="@{/support/exchange-assistance}"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="
+                 padding:24px;
+                 background:white;
+                 border-radius:16px;
+                 box-shadow:0 4px 12px rgba(0,0,0,.08);">
+
+                <h3>🚚 Exchange Problems</h3>
+
+                <div style="
+                     font-size:36px;
+                     font-weight:bold;"
+                     th:text="${exchangeCount}">
+                    0
+                </div>
+
+            </div>
+
+        </a>
+
+        <a th:href="@{/support/account-assistance}"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="
+                 padding:24px;
+                 background:white;
+                 border-radius:16px;
+                 box-shadow:0 4px 12px rgba(0,0,0,.08);">
+
+                <h3>🔐 Account Problems</h3>
+
+                <div style="
+                     font-size:36px;
+                     font-weight:bold;"
+                     th:text="${accountCount}">
+                    0
+                </div>
+
+            </div>
+
+        </a>
+
+        <a th:href="@{/support/partner-assistance}"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="
+                 padding:24px;
+                 background:white;
+                 border-radius:16px;
+                 box-shadow:0 4px 12px rgba(0,0,0,.08);">
+
+                <h3>🏢 Partner Assistance</h3>
+
+                <div style="
+                     font-size:36px;
+                     font-weight:bold;"
+                     th:text="${partnerCount}">
+                    0
+                </div>
+
+            </div>
+
+        </a>
+
+        <a th:href="@{/support/exchange-disputes}"
+           style="text-decoration:none;color:inherit;">
+
+            <div style="
+                 padding:24px;
+                 background:white;
+                 border-radius:16px;
+                 box-shadow:0 4px 12px rgba(0,0,0,.08);">
+
+                <h3>⚖️ Disputes</h3>
+
+                <div style="
+                     font-size:36px;
+                     font-weight:bold;"
+                     th:text="${disputeCount}">
+                    0
+                </div>
+
+            </div>
+
+        </a>
+
+    </div>
+
+</main>
+
+</body>
+</html>

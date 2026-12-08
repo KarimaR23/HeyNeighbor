@@ -213,6 +213,54 @@ public class SupportController {
     }
 
 
+    /*
+     * 📊 Support Reports
+     */
+    @GetMapping("/support/reports")
+    public String supportReports(Model model) {
+
+        model.addAttribute(
+                "pageTitle",
+                "📊 Support Reports"
+        );
+
+        model.addAttribute(
+                "openCount",
+                support.getStatusCount("open")
+        );
+
+        model.addAttribute(
+                "inProgressCount",
+                support.getStatusCount("in_progress")
+        );
+
+        model.addAttribute(
+                "resolvedCount",
+                support.getStatusCount("resolved")
+        );
+
+        model.addAttribute(
+                "exchangeCount",
+                support.getRequestTypeCount("exchange_problem")
+        );
+
+        model.addAttribute(
+                "accountCount",
+                support.getRequestTypeCount("account_problem")
+        );
+
+        model.addAttribute(
+                "partnerCount",
+                support.getRequestTypeCount("partner_assistance")
+        );
+
+        model.addAttribute(
+                "disputeCount",
+                support.getRequestTypeCount("dispute")
+        );
+
+        return "SupportReports";
+    }
 
 
 
