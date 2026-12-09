@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{Fragments :: head(${pageTitle})}"></head>
+
+<body>
+
+<header th:replace="~{Fragments :: header}"></header>
+
+<main class="container">
+
+    <h1>Manage Resource Availability</h1>
+
+    <p th:text="${listing.title}"></p>
+
+    <div th:if="${error}" class="alert"
+         style="color: red;" th:text="${error}">
+    </div>
+
+    <form method="post"
+          th:action="@{/partner/listings/edit/{id}(id=${listing.listing_id})}"
+          style="display: flex; flex-direction: column; gap: 18px;">
+
+        <!-- Preserve the original timestamp to prevent outdated edits. -->
+        <input type="hidden"
+               name="originalUpdatedAt"
+               th:value="${listing.updated_at.toInstant().toString()}">
+
+        <!-- Availability -->
+        <div>
+            <label for="availabilityNotes">Availability</label>
+            <textarea id="availabilityNotes"
+                      name="availabilityNotes"
+                      rows="3"
+                      th:text="${listing.availability_notes}"></textarea>
+        </div>
+
+        <!-- Quantity -->
+        <div>
+            <label for="quantityAvailable">Quantity Available</label>
+            <input type="number"
+                   id="quantityAvailable"
+                   name="quantityAvailable"
+                   min="0"
+                   th:value="${listing.quantity_available}">
+        </div>
+
+        <!-- Schedule -->
+        <div>
+            <label for="availableFrom">Available From</label>
+            <input type="text"
+                   id="availableFrom"
+                   name="availableFrom"
+                   placeholder="2026-12-09T09:00:00-05:00"
+                   th:value="${listing.available_from == null ? '' : listing.available_from.toInstant().toString()}">
+            <small>Enter date, time, and timezone offset.</small>
+        </div>
+
+        <!-- Eligibility -->
+        <div>
+            <label for="eligibilityInfo">Eligibility Information</label>
+            <textarea id="eligibilityInfo"
+                      name="eligibilityInfo"
+                      rows="3"
+                      th:text="${listing.eligibility_info}"></textarea>
+        </div>
+
+        <!-- Status -->
+        <div>
+            <label for="listingStatus">Listing Status</label>
+            <select id="listingStatus" name="listingStatus" required>
+
+                <option value="active"
+                        th:selected="${listing.listing_status == 'active'}">
+                    Active
+                </option>
+
+                <option value="inactive"
+                        th:selected="${listing.listing_status == 'inactive'}">
+                    Inactive
+                </option>
+
+                <option value="expired"
+                        th:selected="${listing.listing_status == 'expired'}">
+                    Expired
+                </option>
+
+            </select>
+        </div>
+
+        <!-- Expiration -->
+        <div>
+            <label for="expiresAt">Expiration Date</label>
+            <input type="text"
+                   id="expiresAt"
+                   name="expiresAt"
+                   placeholder="2026-12-31T17:00:00-05:00"
+                   th:value="${listing.expires_at == null ? '' : listing.expires_at.toInstant().toString()}">
+            <small>Enter date, time, and timezone offset.</small>
+        </div>
+
+        <div>
+            <button type="submit" class="btn"
+                    style="background-color: #2445a5; color: white; padding: 12px 20px; border-radius: 8px;">
+                Save Changes
+            </button>
+
+            <a th:href="@{/partner/listings}">Cancel</a>
+        </div>
+
+    </form>
+
+</main>
+
+<footer>Hey Neighbor</footer>
+
+</body>
+</html>

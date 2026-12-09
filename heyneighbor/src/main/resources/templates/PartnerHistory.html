@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{Fragments :: head(${pageTitle})}"></head>
+
+<body>
+
+<style>
+
+    .history-section {
+        background: #ffffff;
+        border: 1px solid #e0e4eb;
+        border-radius: 10px;
+        padding: 24px;
+        margin: 24px 0;
+        overflow-x: auto;
+    }
+
+    .history-section h2 {
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .history-table th {
+        background-color: #1e40af;
+        color: white;
+        padding: 14px 12px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .history-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #e0e4eb;
+        text-align: left;
+        vertical-align: middle;
+        line-height: 1.5;
+    }
+
+    .history-table tbody tr:nth-child(even) {
+        background-color: #f5f7fa;
+    }
+
+    .history-table tbody tr:hover {
+        background-color: #eef2ff;
+    }
+
+    .history-table th:first-child {
+        min-width: 160px;
+    }
+
+    .history-table td:last-child {
+        white-space: nowrap;
+    }
+
+    .history-table .capitalize {
+        text-transform: capitalize;
+    }
+
+</style>
+
+<header th:replace="~{Fragments :: header}"></header>
+
+<main class="container">
+
+    <h1>Distribution and Service History</h1>
+
+    <p>View your organization's completed distributions,
+        services, and listing history.</p>
+
+    <!-- Completed distributions and services -->
+    <section class="history-section">
+
+        <h2>Completed Distributions and Services</h2>
+
+        <p th:if="${#lists.isEmpty(distributionHistory)}">
+            No completed distributions or services found.
+        </p>
+
+        <table class="history-table"
+               th:unless="${#lists.isEmpty(distributionHistory)}">
+
+            <thead>
+            <tr>
+                <th>Resource</th>
+                <th>Offering</th>
+                <th>Recipient</th>
+                <th>Request #</th>
+                <th>Request Status</th>
+                <th>Quantity Distributed</th>
+                <th>Exchange Status</th>
+                <th>Completed At</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="item : ${distributionHistory}">
+
+                <td th:text="${item.title}"></td>
+
+                <td class="capitalize" th:text="${item.offering_kind}"></td>
+
+                <td th:text="${item.recipient}"></td>
+
+                <td th:text="${item.request_id}"></td>
+
+                <td class="capitalize" th:text="${item.request_status}"></td>
+
+                <td th:text="${item.quantity == null
+                        ? 'N/A' : item.quantity}"></td>
+
+                <td class="capitalize" th:text="${item.exchange_status}"></td>
+
+                <td th:text="${item.completed_at == null
+                        ? '—' : #dates.format(item.completed_at, 'MMM d, yyyy h:mm a')}"></td>
+
+            </tr>
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <!-- Organization listing history -->
+    <section class="history-section">
+
+        <h2>Listing History</h2>
+
+        <p th:if="${#lists.isEmpty(listingHistory)}">
+            No listing history found.
+        </p>
+
+        <table class="history-table"
+               th:unless="${#lists.isEmpty(listingHistory)}">
+
+            <thead>
+            <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Offering</th>
+                <th>Status</th>
+                <th>Remaining Quantity</th>
+                <th>Created At</th>
+                <th>Completed At</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="listing : ${listingHistory}">
+
+                <td th:text="${listing.title}"></td>
+
+                <td th:text="${listing.category_name}"></td>
+
+                <td class="capitalize" th:text="${listing.offering_kind}"></td>
+
+                <td class="capitalize" th:text="${listing.listing_status}"></td>
+
+                <td th:text="${listing.quantity_available == null
+                    ? 'N/A' : listing.quantity_available}"></td>
+
+                <td th:text="${#dates.format(listing.created_at, 'MMM d, yyyy h:mm a')}"></td>
+
+                <td th:text="${listing.completed_at == null
+                    ? '—' : #dates.format(listing.completed_at, 'MMM d, yyyy h:mm a')}"></td>
+
+            </tr>
+            </tbody>
+
+        </table>
+
+    </section>
+
+</main>
+
+<footer>Hey Neighbor</footer>
+
+</body>
+</html>

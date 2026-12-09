@@ -32,6 +32,10 @@
        th:text="${success}">
   </div>
 
+  <div th:if="${error}" class="alert"
+       style="color: red;" th:text="${error}">
+  </div>
+
   <div th:if="${organization == null}">
     <p>No approved organization was found for your account.</p>
   </div>
@@ -64,6 +68,7 @@
         <th>Offering</th>
         <th>Quantity</th>
         <th>Status</th>
+        <th>Actions</th>
       </tr>
       </thead>
 
@@ -75,6 +80,16 @@
         <td th:text="${listing.offering_kind}">Good</td>
         <td th:text="${listing.quantity_available != null ? listing.quantity_available : '-'}">-</td>
         <td th:text="${listing.listing_status}">Active</td>
+        <td>
+          <a th:if="${listing.listing_status == 'active'
+            or listing.listing_status == 'inactive'
+            or listing.listing_status == 'expired'}"
+             th:href="@{/partner/listings/edit/{id}(id=${listing.listing_id})}"
+             class="btn"
+             style="background-color: #2445a5; color: white; padding: 8px 14px; border-radius: 8px; text-decoration: none;">
+            Edit
+          </a>
+        </td>
       </tr>
       </tbody>
     </table>

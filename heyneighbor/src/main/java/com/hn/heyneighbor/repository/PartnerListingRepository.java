@@ -3,10 +3,12 @@ package com.hn.heyneighbor.repository;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.time.OffsetDateTime;
 
 @Repository
 public class PartnerListingRepository {
@@ -70,6 +72,104 @@ public class PartnerListingRepository {
             """, userId);
     }
 
+    /** Retrieve a specific listing owned by the signed-in partner. */
+    public Map<String, Object> findListingForOwner(long listingId, long userId) {
+        var results = jdbc.queryForList("""
+            SELECT l.listing_id,
+                   l.title,
+                   l.availability_notes,
+                   l.quantity_available,
+                   l.available_from,
+                   l.eligibility_info,
+                   l.listing_status,
+                   l.expires_at,
+                   l.updated_at
+            FROM listing l
+            JOIN organization o
+                ON o.organization_id = l.organization_id
+            WHERE l.listing_id = ?
+              AND l.owner_user_id = ?
+              AND o.owner_user_id = l.owner_user_id
+            """, listingId, userId);
+
+        return results.isEmpty() ? null : results.get(0);
+    }
+
+    /** Update resource availability for a listing owned by the partner.
+     * limiting availability editing to active, inactive, and expired listings
+     * to prevent partners from overriding moderation decisions or interfering
+     * with reserved and completed exchanges. */
+    @Transactional
+    public int updateListingAvailability(
+            long listingId,
+            long userId,
+            String availabilityNotes,
+            Integer quantityAvailable,
+            OffsetDateTime availableFrom,
+            String eligibilityInfo,
+            String listingStatus,
+            OffsetDateTime expiresAt,
+            OffsetDateTime originalUpdatedAt) {
+        // Lock the listing before checking outstanding reservations.
+        var locked = jdbc.queryForList("""
+        SELECT listing_id
+        FROM listing
+        WHERE listing_id = ?
+          AND owner_user_id = ?
+        FOR UPDATE
+        """, listingId, userId);
+
+        if (locked.isEmpty()) {
+            return 0;
+        }
+
+// Check whether the listing has outstanding reservations.
+        Boolean hasReservations = jdbc.queryForObject("""
+        SELECT EXISTS (
+            SELECT 1
+            FROM exchange
+            WHERE listing_id = ?
+              AND exchange_status = 'reserved'
+        )
+        """, Boolean.class, listingId);
+
+        // Check whether the listing has outstanding reservations.
+        // Allows partners to edit their remaining quantities even when reservations exist
+        if (Boolean.TRUE.equals(hasReservations)
+                && quantityAvailable == null) {
+            return 0;
+        }
+
+        return jdbc.update("""
+            UPDATE listing l
+            SET availability_notes = ?,
+                quantity_available = ?,
+                available_from = ?,
+                eligibility_info = ?,
+                listing_status = ?,
+                expires_at = ?,
+                updated_at = CURRENT_TIMESTAMP
+            FROM organization o
+            WHERE l.organization_id = o.organization_id
+              AND l.listing_id = ?
+              AND l.owner_user_id = ?
+              AND o.owner_user_id = l.owner_user_id
+              AND o.approval_status = 'approved'
+              AND l.listing_status IN ('active', 'inactive', 'expired')
+              AND l.updated_at = ?
+            """,
+                availabilityNotes,
+                quantityAvailable,
+                availableFrom,
+                eligibilityInfo,
+                listingStatus,
+                expiresAt,
+                listingId,
+                userId,
+                originalUpdatedAt
+        );
+    }
+
     /** Check whether the partner has a saved location. */
     public boolean hasLocation(long userId) {
         Boolean found = jdbc.queryForObject("""
@@ -94,7 +194,8 @@ public class PartnerListingRepository {
             String offeringKind,
             String tradeWanted,
             Integer quantityAvailable,
-            String pickupDropoffNotes) {
+            String pickupDropoffNotes,
+            String availabilityNotes) {
 
         Integer listingId = jdbc.queryForObject("""
                 INSERT INTO listing (
@@ -109,6 +210,7 @@ public class PartnerListingRepository {
                     trade_wanted,
                     quantity_available,
                     pickup_dropoff_notes,
+                    availability_notes,
                     city,
                     postal_code,
                     latitude,
@@ -119,7 +221,7 @@ public class PartnerListingRepository {
                 SELECT
                     u.user_id,
                     o.organization_id,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                     u.city,
                     u.postal_code,
                     u.latitude,
@@ -147,6 +249,7 @@ public class PartnerListingRepository {
                 tradeWanted,
                 quantityAvailable,
                 pickupDropoffNotes,
+                availabilityNotes,
                 userId
         );
 

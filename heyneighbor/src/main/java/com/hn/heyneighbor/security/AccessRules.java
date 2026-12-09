@@ -18,6 +18,11 @@ public final class AccessRules {
             // more specific paths first: the first matching rule wins
             new Rule("/community/listings/new", "listing.create"),
             new Rule("/partner/listings/new", "listing.create"),
+            new Rule("/partner/listings/edit", "listing.edit_own"),
+            new Rule("/partner/organization", "organization.edit_own"),
+            new Rule("/partner/requests/manage", "request.manage_org"),
+            new Rule("/partner/history", "history.view_org"),
+            new Rule("/partner/feedback", "review.view_org"),
             new Rule("/admin/categories", "category.manage"),
             new Rule("/admin/reports", "report.generate"),
             new Rule("/admin/account-status", "account.change_status"),

@@ -13,6 +13,12 @@
     </p>
   </section>
 
+  <p class="alert success" th:if="${success != null}"
+     th:text="${success}"></p>
+
+  <p class="alert error" th:if="${error != null}"
+     th:text="${error}"></p>
+
   <p class="empty" th:if="${organization == null}">
     No organization is linked to this Community Partner account yet.
   </p>
@@ -33,11 +39,58 @@
         <span class="tile-text" th:if="${item.message != null and !#strings.isEmpty(item.message)}">
           <strong>Message:</strong> <span th:text="${item.message}">Request message</span>
         </span>
+        <!-- Actions for pending requests -->
+        <div th:if="${item.request_status == 'pending'
+             and organization.approval_status == 'approved'}">
+
+          <form th:if="${item.listing_type != 'trade'}"
+                th:action="@{/partner/requests/manage/approve}"
+                method="post">
+
+            <input type="hidden" name="requestId"
+                   th:value="${item.request_id}">
+
+            <button type="submit" class="btn"
+                    style="background:#2563eb; color:white;">
+              Approve and Reserve
+            </button>
+          </form>
+
+          <form th:action="@{/partner/requests/manage/decline}"
+                method="post">
+
+            <input type="hidden" name="requestId"
+                   th:value="${item.request_id}">
+
+            <label>Decline reason (optional)</label>
+            <textarea name="declineReason" rows="2"></textarea>
+
+            <button type="submit" class="btn"
+                    style="background:#dc2626; color:white;">
+              Decline Request
+            </button>
+          </form>
+
+        </div>
+
+        <!-- Actions for approved requests -->
+        <form th:if="${item.request_status == 'approved'
+              and organization.approval_status == 'approved'}"
+              th:action="@{/partner/requests/manage/fulfill}"
+              method="post">
+
+          <input type="hidden" name="requestId"
+                 th:value="${item.request_id}">
+
+          <button type="submit" class="btn"
+                  style="background:#15803d; color:white;">
+            Mark as Fulfilled
+          </button>
+        </form>
       </article>
     </div>
     <p class="empty" th:if="${#lists.isEmpty(requests)}">No requests have been submitted for your organization's listings yet.</p>
   </section>
-  <p class="muted">Approving requests, messaging, and managing resources will be available in a future sprint.</p>
 </main>
 </body>
 </html>

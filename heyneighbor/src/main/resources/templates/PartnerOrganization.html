@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{Fragments :: head(${pageTitle})}">
+    <title>Organization Profile</title>
+</head>
+
+<body>
+
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="container">
+
+    <div class="section-head">
+        <div>
+            <h1>Organization Profile</h1>
+            <p>Manage your organization's information and services.</p>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success"
+         th:text="${success}">
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger"
+         th:text="${error}">
+    </div>
+
+    <div th:if="${organization == null}">
+        <p>No organization was found for your account.</p>
+    </div>
+
+    <style>
+        .profile-form {
+            max-width: 900px;
+            margin: 20px auto;
+        }
+
+        .profile-section {
+            padding: 24px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .profile-section h2 {
+            margin-bottom: 20px;
+        }
+
+        .profile-field {
+            margin-bottom: 18px;
+        }
+
+        .profile-field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .profile-field input,
+        .profile-field select,
+        .profile-field textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        .profile-field textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+    </style>
+
+    <form th:if="${organization != null}"
+          th:action="@{/partner/organization}"
+          method="post"
+          class="profile-form">
+
+        <!-- Organization information -->
+        <section class="profile-section">
+
+            <h2>Organization Information</h2>
+
+            <div class="profile-field">
+                <label>Approval Status</label>
+                <p th:text="${organization.approval_status}"></p>
+            </div>
+
+            <div class="profile-field">
+                <label for="orgName">Organization Name</label>
+                <input type="text" id="orgName" name="orgName"
+                       th:value="${organization.org_name}"
+                       maxlength="150" required>
+            </div>
+
+            <div class="profile-field">
+                <label for="orgType">Organization Type</label>
+
+                <select id="orgType" name="orgType" required>
+
+                    <option value="business"
+                            th:selected="${organization.org_type == 'business'}">
+                        Business
+                    </option>
+
+                    <option value="nonprofit"
+                            th:selected="${organization.org_type == 'nonprofit'}">
+                        Nonprofit
+                    </option>
+
+                    <option value="church"
+                            th:selected="${organization.org_type == 'church'}">
+                        Church
+                    </option>
+
+                    <option value="food_pantry"
+                            th:selected="${organization.org_type == 'food_pantry'}">
+                        Food Pantry
+                    </option>
+
+                    <option value="shelter"
+                            th:selected="${organization.org_type == 'shelter'}">
+                        Shelter
+                    </option>
+
+                    <option value="community_org"
+                            th:selected="${organization.org_type == 'community_org'}">
+                        Community Organization
+                    </option>
+
+                    <option value="other"
+                            th:selected="${organization.org_type == 'other'}">
+                        Other
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="profile-field">
+                <label for="description">Description</label>
+                <textarea id="description" name="description"
+                          th:text="${organization.description}"></textarea>
+            </div>
+
+        </section>
+
+        <!-- Services and operating hours -->
+        <section class="profile-section">
+
+            <h2>Services and Operating Hours</h2>
+
+            <div class="profile-field">
+                <label for="servicesOffered">Services Offered</label>
+                <textarea id="servicesOffered" name="servicesOffered"
+                          th:text="${organization.services_offered}"></textarea>
+            </div>
+
+            <div class="profile-field">
+                <label for="operatingHours">Operating Hours</label>
+                <textarea id="operatingHours" name="operatingHours"
+                          th:text="${organization.operating_hours}"></textarea>
+            </div>
+
+        </section>
+
+        <!-- Contact information -->
+        <section class="profile-section">
+
+            <h2>Contact Information</h2>
+
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label for="contactEmail">Email</label>
+                    <input type="email" id="contactEmail" name="contactEmail"
+                           th:value="${organization.contact_email}"
+                           maxlength="255">
+                </div>
+
+                <div class="profile-field">
+                    <label for="contactPhone">Phone Number</label>
+                    <input type="tel" id="contactPhone" name="contactPhone"
+                           th:value="${organization.contact_phone}"
+                           maxlength="20">
+                </div>
+
+            </div>
+
+            <div class="profile-field">
+                <label for="websiteUrl">Website</label>
+                <input type="url" id="websiteUrl" name="websiteUrl"
+                       th:value="${organization.website_url}"
+                       maxlength="255">
+            </div>
+
+        </section>
+
+        <!-- Organization address -->
+        <section class="profile-section">
+
+            <h2>Organization Location</h2>
+
+            <div class="profile-field">
+                <label for="streetAddress">Street Address</label>
+                <input type="text" id="streetAddress" name="streetAddress"
+                       th:value="${organization.street_address}"
+                       maxlength="200" required>
+            </div>
+
+            <div class="profile-grid">
+
+                <div class="profile-field">
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city"
+                           th:value="${organization.city}"
+                           maxlength="100" required>
+                </div>
+
+                <div class="profile-field">
+                    <label for="state">State</label>
+                    <input type="text" id="state" name="state"
+                           th:value="${organization.state}"
+                           maxlength="50" required>
+                </div>
+
+                <div class="profile-field">
+                    <label for="postalCode">ZIP Code</label>
+                    <input type="text" id="postalCode" name="postalCode"
+                           th:value="${organization.postal_code}"
+                           maxlength="10" required>
+                </div>
+
+            </div>
+
+        </section>
+
+        <button type="submit" class="btn"
+                style="background-color: #2445a5; color: white;
+                       padding: 12px 20px; border-radius: 8px;
+                       border: none; cursor: pointer;">
+            Save Changes
+        </button>
+
+        <a th:href="@{/dashboard}"
+           style="margin-left: 15px;">
+            Cancel
+        </a>
+
+    </form>
+
+</main>
+
+<footer>
+    <p>Hey Neighbor.</p>
+</footer>
+
+</body>
+</html>
