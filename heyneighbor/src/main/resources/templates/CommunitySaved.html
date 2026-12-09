@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Saved</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <div class="cu-page-head">
+      <div>
+        <h1 th:text="${mode == 'favorites'} ? 'Favorites' : 'Recently viewed'">Favorites</h1>
+        <p class="meta" th:text="${mode == 'favorites'}
+            ? 'Listings you saved with the ♡ button. Remove one any time.'
+            : 'The listings you opened most recently (up to 50).'">Saved listings</p>
+      </div>
+      <nav class="cu-tabs cu-tabs-inline">
+        <a th:href="@{/community/favorites}" th:classappend="${mode == 'favorites'} ? 'on'">⭐ Favorites</a>
+        <a th:href="@{/community/recent}" th:classappend="${mode == 'recent'} ? 'on'">🕘 Recently viewed</a>
+      </nav>
+    </div>
+
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+    <div class="grid" th:if="${!#lists.isEmpty(rows)}">
+      <div class="sv-item" th:each="item : ${rows}">
+        <article th:replace="~{CommunityFragments :: card(${item})}"></article>
+        <form th:if="${mode == 'favorites'}" method="post" th:action="@{/community/favorites/{id}(id=${item.listing_id})}">
+          <input type="hidden" name="from" value="favorites">
+          <button type="submit" class="sv-remove">♥ Remove from favorites</button>
+        </form>
+        <p class="sv-when muted" th:if="${mode == 'recent'}" th:text="${'Viewed ' + #dates.format(item.last_viewed_at, 'MMM d, h:mm a')}">Viewed Nov 3</p>
+      </div>
+    </div>
+
+    <div class="cu-empty" th:if="${#lists.isEmpty(rows)}">
+      <p th:text="${mode == 'favorites'} ? 'No favorites yet. Tap ♡ on a listing to save it.' : 'You have not opened any listings yet.'">None</p>
+      <a class="cu-apply" th:href="@{/community/listings}">Browse listings</a>
+    </div>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

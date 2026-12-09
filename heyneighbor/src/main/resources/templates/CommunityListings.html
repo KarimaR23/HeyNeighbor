@@ -9,6 +9,7 @@
   <aside th:replace="~{CommunityFragments :: side}"></aside>
 
   <main class="cu-main">
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
     <div class="cu-section-head cu-browse-head">
       <div>
         <h1 th:text="${selectedCategoryName != null} ? ${selectedCategoryName} : 'Browse your neighborhood'">Browse your neighborhood</h1>

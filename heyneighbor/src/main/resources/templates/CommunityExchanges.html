@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Requests &amp; Exchanges</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <div class="cu-page-head">
+      <div>
+        <h1>Requests &amp; Exchanges</h1>
+        <p class="meta">Accept requests and trade offers, then mark exchanges completed once the handoff happens.</p>
+      </div>
+    </div>
+
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+    <nav class="cu-tabs" aria-label="Requests and exchanges">
+      <a th:href="@{/community/exchanges(tab='received')}" th:classappend="${tab == 'received'} ? 'on'">
+        Received <strong th:text="${pendingReceived}">1</strong></a>
+      <a th:href="@{/community/exchanges(tab='sent')}" th:classappend="${tab == 'sent'} ? 'on'">
+        Sent <strong th:text="${pendingSent}">2</strong></a>
+      <a th:href="@{/community/exchanges(tab='exchanges')}" th:classappend="${tab == 'exchanges'} ? 'on'">
+        Exchanges <strong th:text="${reservedCount}">1</strong></a>
+    </nav>
+
+    <!-- ===================== received: requests and trade offers on my listings ===================== -->
+    <section th:if="${tab == 'received'}" class="ex-list">
+      <article class="ex-card" th:each="r : ${received}" th:classappend="${r.request_status == 'pending'} ? 'ex-attn'">
+        <div class="ex-head">
+          <a class="ex-person" th:href="@{/community/users/{id}(id=${r.requester_id})}">
+            <th:block th:replace="~{CommunityFragments :: avatar(${r.requester_avatar}, ${r.requester_name}, 'sm')}"></th:block>
+            <strong th:text="${r.requester_name}">Tom</strong>
+          </a>
+          <span class="ex-kind" th:text="${r.offered_listing_id != null or r.offered_description != null} ? 'offered a trade for' : 'requested'">requested</span>
+          <a class="ex-listing" th:href="@{/community/listings/{id}(id=${r.listing_id})}" th:text="${r.listing_title}">Carrots</a>
+          <span class="cu-pill" th:classappend="${'cu-pill-' + r.request_status}" th:text="${r.request_status}">pending</span>
+          <span class="ex-when" th:text="${#dates.format(r.requested_at, 'MMM d, h:mm a')}">Nov 3</span>
+        </div>
+        <div class="ex-body">
+          <p th:if="${r.quantity_requested != null}"><strong>Wants:</strong> <span th:text="${r.quantity_requested + ' ' + (r.quantity_unit != null ? r.quantity_unit : '')}">2</span></p>
+          <p th:if="${r.offered_listing_id != null}"><strong>Offers their listing:</strong>
+            <a th:href="@{/community/listings/{id}(id=${r.offered_listing_id})}" th:text="${r.offered_listing_title}">Couch</a></p>
+          <p th:if="${r.offered_description != null}"><strong>Offers:</strong> <span th:text="${r.offered_description}">canned food</span></p>
+          <p class="ex-msg" th:if="${r.message != null}" th:text="'“' + ${r.message} + '”'">Hi!</p>
+          <p class="muted" th:if="${r.decline_reason != null}">You said: <span th:text="${r.decline_reason}">x</span></p>
+        </div>
+        <div class="ex-actions">
+          <form method="post" th:if="${r.request_status == 'pending'}" th:action="@{/community/exchanges/requests/{id}/approve(id=${r.request_id})}">
+            <button class="cu-apply" type="submit" th:text="${r.offered_listing_id != null or r.offered_description != null} ? 'Accept trade' : 'Accept'">Accept</button>
+          </form>
+          <details class="ex-decline" th:if="${r.request_status == 'pending'}">
+            <summary class="cu-btn-ghost">Decline</summary>
+            <form method="post" th:action="@{/community/exchanges/requests/{id}/decline(id=${r.request_id})}">
+              <input type="text" name="reason" maxlength="500" placeholder="Reason (optional)">
+              <button class="cu-btn-small danger" type="submit">Decline request</button>
+            </form>
+          </details>
+          <a class="cu-btn-ghost" th:if="${r.conversation_id != null}" th:href="@{/community/messages/{c}(c=${r.conversation_id})} + '#latest'">💬 Message</a>
+          <a class="cu-btn-ghost" th:if="${r.exchange_id != null}" th:href="@{/community/exchanges(tab='exchanges')}">View exchange →</a>
+        </div>
+      </article>
+      <div class="cu-empty" th:if="${#lists.isEmpty(received)}"><p>No one has requested your listings yet.</p></div>
+    </section>
+
+    <!-- ===================== sent: my requests and trade offers ===================== -->
+    <section th:if="${tab == 'sent'}" class="ex-list">
+      <article class="ex-card" th:each="r : ${sent}">
+        <div class="ex-head">
+          <span class="ex-kind" th:text="${r.offered_listing_id != null or r.offered_description != null} ? 'Trade offer for' : 'You requested'">You requested</span>
+          <a class="ex-listing" th:href="@{/community/listings/{id}(id=${r.listing_id})}" th:text="${r.listing_title}">Carrots</a>
+          <span class="ex-kind">from</span>
+          <a class="ex-person" th:href="@{/community/users/{id}(id=${r.owner_id})}"><strong th:text="${r.owner_name}">Rosa</strong></a>
+          <span class="cu-pill" th:classappend="${'cu-pill-' + r.request_status}" th:text="${r.request_status}">pending</span>
+          <span class="ex-when" th:text="${#dates.format(r.requested_at, 'MMM d, h:mm a')}">Nov 3</span>
+        </div>
+        <div class="ex-body">
+          <p th:if="${r.offered_listing_id != null}"><strong>You offered:</strong>
+            <a th:href="@{/community/listings/{id}(id=${r.offered_listing_id})}" th:text="${r.offered_listing_title}">Couch</a></p>
+          <p th:if="${r.offered_description != null}"><strong>You offered:</strong> <span th:text="${r.offered_description}">food</span></p>
+          <p class="ex-msg" th:if="${r.message != null}" th:text="'“' + ${r.message} + '”'">Hi!</p>
+          <p class="muted" th:if="${r.request_status == 'declined'}">Declined<span th:if="${r.decline_reason != null}" th:text="': ' + ${r.decline_reason}">: reason</span></p>
+        </div>
+        <div class="ex-actions">
+          <form method="post" th:if="${r.request_status == 'pending'}" th:action="@{/community/exchanges/requests/{id}/withdraw(id=${r.request_id})}"
+                onsubmit="return confirm('Withdraw this request?');">
+            <button class="cu-btn-small danger" type="submit">Withdraw</button>
+          </form>
+          <a class="cu-btn-ghost" th:if="${r.conversation_id != null}" th:href="@{/community/messages/{c}(c=${r.conversation_id})} + '#latest'">💬 Message</a>
+          <a class="cu-btn-ghost" th:if="${r.exchange_id != null}" th:href="@{/community/exchanges(tab='exchanges')}">View exchange →</a>
+        </div>
+      </article>
+      <div class="cu-empty" th:if="${#lists.isEmpty(sent)}">
+        <p>You haven't requested anything yet.</p>
+        <a class="cu-apply" th:href="@{/community/listings}">Browse listings</a>
+      </div>
+    </section>
+
+    <!-- ===================== exchanges: reserved, completed, cancelled ===================== -->
+    <section th:if="${tab == 'exchanges'}" class="ex-list">
+      <article class="ex-card" th:each="d : ${deals}" th:classappend="${d.exchange_status == 'reserved'} ? 'ex-attn'">
+        <div class="ex-head">
+          <span class="ex-kind" th:text="${d.i_am_provider} ? 'You are giving' : 'You are receiving'">You are receiving</span>
+          <a class="ex-listing" th:href="@{/community/listings/{id}(id=${d.listing_id})}" th:text="${d.listing_title}">Carrots</a>
+          <span class="ex-kind" th:text="${d.i_am_provider} ? 'to' : 'from'">from</span>
+          <a class="ex-person" th:href="@{/community/users/{id}(id=${d.other_id})}"><strong th:text="${d.other_name}">Rosa</strong></a>
+          <span class="cu-pill" th:classappend="${'cu-pill-' + d.exchange_status}" th:text="${d.exchange_status}">reserved</span>
+        </div>
+        <div class="ex-body">
+          <p>
+            <span th:text="${d.fulfillment_method == 'drop-off'} ? '🚗 Drop-off' : (${d.fulfillment_method == 'both'} ? '🤝 Pickup or drop-off' : '🚶 Pickup')">Pickup</span>
+            <span th:if="${d.quantity != null}" th:text="${' · ' + d.quantity + ' ' + (d.quantity_unit != null ? d.quantity_unit : '')}"> · 2</span>
+            <span th:if="${d.offered_listing_title != null}" th:text="${' · trade for ' + d.offered_listing_title}"> · trade</span>
+          </p>
+          <p class="muted">
+            <span th:text="${'Reserved ' + #dates.format(d.created_at, 'MMM d')}">Reserved Nov 3</span>
+            <span th:if="${d.completed_at != null}" th:text="${' · completed ' + #dates.format(d.completed_at, 'MMM d')}"></span>
+            <span th:if="${d.cancelled_at != null}" th:text="${' · cancelled ' + #dates.format(d.cancelled_at, 'MMM d') + (d.cancel_reason != null ? ': ' + d.cancel_reason : '')}"></span>
+          </p>
+        </div>
+        <div class="ex-actions">
+          <th:block th:if="${d.exchange_status == 'reserved'}">
+            <form method="post" th:action="@{/community/exchanges/{id}/complete(id=${d.exchange_id})}">
+              <button class="cu-apply" type="submit">✓ Mark completed</button>
+            </form>
+            <details class="ex-decline">
+              <summary class="cu-btn-ghost">Cancel</summary>
+              <form method="post" th:action="@{/community/exchanges/{id}/cancel(id=${d.exchange_id})}">
+                <input type="text" name="reason" maxlength="500" placeholder="Reason (optional)">
+                <button class="cu-btn-small danger" type="submit">Cancel exchange</button>
+              </form>
+            </details>
+          </th:block>
+          <a class="cu-apply" th:if="${d.exchange_status == 'completed' and !d.reviewed}"
+             th:href="@{/community/reviews/new/{id}(id=${d.exchange_id})}">★ Leave a review</a>
+          <span class="ex-reviewed" th:if="${d.exchange_status == 'completed' and d.reviewed}">★ Reviewed</span>
+          <a class="cu-btn-ghost" th:if="${d.conversation_id != null}" th:href="@{/community/messages/{c}(c=${d.conversation_id})} + '#latest'">💬 Message</a>
+          <a class="cu-report-link" th:href="@{/community/report(type='exchange', id=${d.exchange_id})}">⚑ Report a problem</a>
+        </div>
+      </article>
+      <div class="cu-empty" th:if="${#lists.isEmpty(deals)}"><p>No exchanges yet. Accepted requests and trades show up here.</p></div>
+    </section>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

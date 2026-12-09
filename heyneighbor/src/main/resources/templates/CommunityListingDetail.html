@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Listing</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <a class="cu-back" th:href="@{/community/listings}">← Back to listings</a>
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+    <div class="ld-layout">
+      <!-- photos -->
+      <section class="ld-gallery">
+        <div class="ld-photo" th:style="'background:' + ${l.color}">
+          <span class="ld-emoji" th:text="${l.emoji}">🥕</span>
+          <img th:if="${!#lists.isEmpty(photos)}" th:src="${photos[0]}" alt="" id="ld-main" onerror="this.remove()">
+          <span class="ld-status" th:if="${l.listing_status != 'active'}" th:text="${#strings.capitalize(l.listing_status)}">Reserved</span>
+        </div>
+        <div class="ld-thumbs" th:if="${#lists.size(photos) > 1}">
+          <button type="button" th:each="ph : ${photos}" th:attr="data-src=${ph}"
+                  onclick="document.getElementById('ld-main').src=this.dataset.src">
+            <img th:src="${ph}" alt="">
+          </button>
+        </div>
+      </section>
+
+      <!-- what it is -->
+      <section class="ld-info">
+        <div class="ld-tags">
+          <span class="badge-inline" th:classappend="${l.listing_type == 'trade'} ? 'trade'"
+                th:text="${l.listing_type == 'trade'} ? 'Trade' : 'Free'">Free</span>
+          <span class="ld-tag" th:text="${l.category_name}">Food</span>
+          <span class="ld-tag" th:text="${l.offering_kind == 'service'} ? 'Service' : 'Item'">Item</span>
+        </div>
+
+        <div class="ld-title-row">
+          <h1 th:text="${l.title}">Carrots</h1>
+          <form th:unless="${mine}" method="post" th:action="@{/community/favorites/{id}(id=${l.listing_id})}">
+            <button type="submit" class="ld-heart" th:classappend="${l.is_favorite} ? 'on'"
+                    th:title="${l.is_favorite} ? 'Remove from favorites' : 'Save to favorites'"
+                    th:attr="aria-pressed=${l.is_favorite}">
+              <span th:text="${l.is_favorite} ? '♥' : '♡'">♡</span>
+            </button>
+          </form>
+        </div>
+        <p class="ld-saves" th:if="${l.favorite_count > 0}">
+          <span th:text="${l.favorite_count}">3</span> neighbor<span th:if="${l.favorite_count != 1}">s</span> saved this</p>
+
+        <p class="ld-desc" th:text="${l.description}">These carrots are fresh from my garden.</p>
+
+        <dl class="ld-facts">
+          <th:block th:if="${l.listing_type == 'trade' and l.trade_wanted != null}">
+            <dt>Looking for</dt><dd><strong th:text="${l.trade_wanted}">a monitor</strong></dd>
+          </th:block>
+          <th:block th:if="${l.quantity_available != null}">
+            <dt>Available</dt><dd th:text="${l.quantity_available + ' ' + (l.quantity_unit != null ? l.quantity_unit : '')}">3 bags</dd>
+          </th:block>
+          <dt>Getting it</dt>
+          <dd><span th:text="${l.fulfillment_method == 'drop-off'} ? 'Drop-off' : (${l.fulfillment_method == 'both'} ? 'Pickup or drop-off' : 'Pickup')">Pickup</span>
+            <small th:if="${l.pickup_dropoff_notes != null}" th:text="${' · ' + l.pickup_dropoff_notes}"> · porch</small></dd>
+          <th:block th:if="${l.availability_notes != null}">
+            <dt>When</dt><dd th:text="${l.availability_notes}">Weekday evenings</dd>
+          </th:block>
+          <th:block th:if="${l.eligibility_info != null}">
+            <dt>Who can request</dt><dd th:text="${l.eligibility_info}">Anyone</dd>
+          </th:block>
+          <dt>Where</dt>
+          <dd><span th:text="${l.city != null ? l.city + ' ' + l.postal_code : l.postal_code}">Atlanta 30303</span>
+            <small th:if="${l.distance_miles != null}" th:text="${' · ' + #numbers.formatDecimal(l.distance_miles, 1, 1) + ' mi away'}"> · 1.2 mi away</small></dd>
+          <dt>Posted</dt>
+          <dd th:text="${#dates.format(l.published_at != null ? l.published_at : l.created_at, 'MMM d, yyyy')}">Nov 2, 2026</dd>
+        </dl>
+
+        <!-- the person offering it -->
+        <a class="ld-owner" th:href="@{/community/users/{id}(id=${l.owner_user_id})}">
+          <th:block th:replace="~{CommunityFragments :: avatar(${l.poster_avatar}, ${l.posted_by}, 'md')}"></th:block>
+          <span class="ld-owner-text">
+            <strong th:text="${l.posted_by}">Old McDonald</strong>
+            <span class="ld-owner-meta">
+              <span th:replace="~{CommunityFragments :: stars(${l.owner_rating})}"></span>
+              <span th:if="${l.owner_review_count > 0}" th:text="${l.owner_rating + ' (' + l.owner_review_count + ')'}">4.5 (3)</span>
+              <span th:if="${l.owner_review_count == 0}">No reviews yet</span>
+              · <span th:text="${l.owner_exchange_count}">4</span> exchanges
+              · joined <span th:text="${#dates.format(l.owner_joined, 'MMM yyyy')}">Aug 2026</span>
+            </span>
+          </span>
+          <span class="ld-owner-go">View profile →</span>
+        </a>
+
+        <!-- my own listing -->
+        <div class="ld-box" th:if="${mine}">
+          <h2>This is your listing</h2>
+          <p class="muted">Neighbors' requests for it show up in Requests &amp; Exchanges.</p>
+          <div class="ld-actions">
+            <a class="cu-apply" th:href="@{/community/my/listings/{id}/edit(id=${l.listing_id})}"
+               th:if="${l.listing_status == 'active' or l.listing_status == 'reserved' or l.listing_status == 'inactive' or l.listing_status == 'expired'}">Edit listing</a>
+            <a class="cu-btn-ghost" th:href="@{/community/my/listings}">Manage in My Listings</a>
+            <a class="cu-btn-ghost" th:href="@{/community/exchanges(tab='received')}">See requests</a>
+          </div>
+        </div>
+
+        <!-- someone else's listing -->
+        <th:block th:unless="${mine}">
+          <div class="ld-box ld-done" th:if="${myRequest != null}">
+            <h2 th:text="${myRequest.request_status == 'approved'} ? 'It\'s reserved for you' : 'You asked for this'">You asked for this</h2>
+            <p>
+              Sent <span th:text="${#dates.format(myRequest.requested_at, 'MMM d')}">Nov 3</span> ·
+              <span class="cu-pill" th:classappend="${'cu-pill-' + myRequest.request_status}" th:text="${myRequest.request_status}">pending</span>
+            </p>
+            <div class="ld-actions">
+              <a class="cu-apply" th:if="${myRequest.conversation_id != null}"
+                 th:href="@{/community/messages/{c}(c=${myRequest.conversation_id})} + '#latest'">Open conversation</a>
+              <a class="cu-btn-ghost" th:href="@{/community/exchanges(tab=${myRequest.request_status == 'approved' ? 'exchanges' : 'sent'})}">Requests &amp; Exchanges</a>
+            </div>
+          </div>
+
+          <th:block th:if="${myRequest == null}">
+            <div class="ld-box ld-muted" th:if="${l.listing_status != 'active' or l.is_expired}">
+              <h2 th:text="${l.listing_status == 'completed'} ? 'This has already been given away' : 'Not available right now'">Not available</h2>
+              <p class="muted">Save it to your favorites or message the owner to ask about it.</p>
+            </div>
+
+            <div class="ld-box ld-muted" th:if="${l.listing_status == 'active' and !l.is_expired and restricted}">
+              <h2>Requests are paused</h2>
+              <p class="muted">A moderator has temporarily restricted your account from requests and exchanges.</p>
+            </div>
+
+            <!-- Request Item or Service -->
+            <form class="ld-box" method="post" th:if="${l.listing_status == 'active' and !l.is_expired and !restricted and l.listing_type == 'gift'}"
+                  th:action="@{/community/exchanges/request/{id}(id=${l.listing_id})}">
+              <h2>Request this</h2>
+              <label class="pl-field">
+                <span>Message to <span th:text="${l.posted_by}">owner</span> <small>(optional)</small></span>
+                <textarea name="message" rows="3" maxlength="1000"
+                          th:placeholder="'Hi! Is the ' + ${l.title} + ' still available? I can pick it up this week.'"></textarea>
+              </label>
+              <label class="pl-field ld-qty" th:if="${l.quantity_available != null}">
+                <span>How many? <small th:text="${'(' + l.quantity_available + ' left)'}">(3 left)</small></span>
+                <input type="number" name="quantity" min="1" th:max="${l.quantity_available}" value="1">
+              </label>
+              <button class="cu-apply" type="submit">Send request</button>
+            </form>
+
+            <!-- Propose and Manage Trade -->
+            <form class="ld-box" method="post" th:if="${l.listing_status == 'active' and !l.is_expired and !restricted and l.listing_type == 'trade'}"
+                  th:action="@{/community/exchanges/trade/{id}(id=${l.listing_id})}">
+              <h2>Propose a trade</h2>
+              <p class="muted" th:if="${l.trade_wanted != null}">They're looking for: <strong th:text="${l.trade_wanted}">x</strong></p>
+              <label class="pl-field" th:if="${!#lists.isEmpty(tradeable)}">
+                <span>Offer one of your listings <small>(optional)</small></span>
+                <select name="offeredListingId">
+                  <option value="">Don't offer a listing</option>
+                  <option th:each="t : ${tradeable}" th:value="${t.listing_id}" th:text="${t.title}">My couch</option>
+                </select>
+              </label>
+              <label class="pl-field">
+                <span>What can you give in exchange?</span>
+                <input type="text" name="offeredDescription" maxlength="500" placeholder="e.g. A box of canned food, or an hour of yard work">
+              </label>
+              <label class="pl-field">
+                <span>Message <small>(optional)</small></span>
+                <textarea name="message" rows="2" maxlength="1000" placeholder="Anything else they should know"></textarea>
+              </label>
+              <button class="cu-apply" type="submit">Propose trade</button>
+            </form>
+          </th:block>
+
+          <div class="ld-secondary">
+            <form method="post" th:action="@{/community/messages/start/{id}(id=${l.listing_id})}">
+              <button type="submit" class="cu-btn-ghost">💬 Message <span th:text="${l.posted_by}">owner</span></button>
+            </form>
+            <a class="cu-report-link" th:href="@{/community/report(type='listing', id=${l.listing_id})}">⚑ Report this listing</a>
+          </div>
+        </th:block>
+      </section>
+    </div>
+
+    <section class="cu-section ld-more" th:if="${!#lists.isEmpty(moreFromOwner)}">
+      <div class="cu-section-head">
+        <h2>More from <span th:text="${l.posted_by}">them</span></h2>
+        <a th:href="@{/community/users/{id}(id=${l.owner_user_id})}">See profile →</a>
+      </div>
+      <div class="cu-row">
+        <th:block th:each="item : ${moreFromOwner}"><article th:replace="~{CommunityFragments :: card(${item})}"></article></th:block>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

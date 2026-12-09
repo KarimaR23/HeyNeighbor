@@ -31,13 +31,15 @@ public class NavService {
             "community_user", List.of(
                     new NavItem("Browse Listings", "/community/listings", true, "🔎", "Search free items and services near you"),
                     new NavItem("Post a Listing", "/community/listings/new", true, "➕", "Give away or trade something"),
-                    new NavItem("My Requests", "#", false, "📨", "Requests and trade proposals you have made"),
-                    new NavItem("My Exchanges", "#", false, "🤝", "Reserved and completed exchanges"),
-                    new NavItem("Messages", "#", false, "💬", "Talk with neighbors"),
-                    new NavItem("Favorites", "#", false, "⭐", "Listings you saved"),
-                    new NavItem("Reviews", "#", false, "📝", "Rate people after an exchange")
+                    new NavItem("My Listings", "/community/my/listings", true, "📋", "Edit, deactivate, reserve or remove your listings"),
+                    new NavItem("Requests & Exchanges", "/community/exchanges", true, "🤝", "Requests, trade offers and exchanges"),
+                    new NavItem("Messages", "/community/messages", true, "💬", "Talk with neighbors"),
+                    new NavItem("Favorites", "/community/favorites", true, "⭐", "Listings you saved"),
+                    new NavItem("Recently Viewed", "/community/recent", true, "🕘", "Listings you opened lately"),
+                    new NavItem("Reviews", "/community/reviews", true, "📝", "Rate people after an exchange"),
+                    new NavItem("Notifications", "/community/notifications", true, "🔔", "Updates about your account and exchanges"),
+                    new NavItem("Report a Problem", "/community/report", true, "⚠️", "Report a listing, person, message, review or exchange")
             ),
-
             "community_partner", List.of(
                     new NavItem("Requests for Our Listings", "/partner/requests", true, "📨", "See who has asked for your goods and services"),
                     new NavItem("Our Listings", "/partner/listings", true, "📦", "Post and manage your organization's resources"),

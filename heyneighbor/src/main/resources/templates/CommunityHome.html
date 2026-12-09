@@ -9,6 +9,7 @@
   <aside th:replace="~{CommunityFragments :: side}"></aside>
 
   <main class="cu-main">
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
     <section class="hero cu-hero">
       <div class="hero-text">
         <h1>Welcome back, <span th:text="${currentUser.displayName}">Neighbor</span></h1>

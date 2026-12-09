@@ -51,17 +51,41 @@ public class ListingService {
     }
 
     public Result create(long userId, Form f, List<MultipartFile> uploaded) {
+        return save(userId, null, f, uploaded);
+    }
+
+    /**
+     * Manage Personal Listings: edit one of the user's own listings with the same checks as posting.
+     * Newly chosen photos replace the old ones; with none chosen the old photos stay.
+     */
+    public Result update(long userId, long listingId, Form f, List<MultipartFile> uploaded) {
+        return save(userId, listingId, f, uploaded);
+    }
+
+    private Result save(long userId, Long editingId, Form f, List<MultipartFile> uploaded) {
         List<MultipartFile> chosenPhotos = ListingPhotoStorage.chosen(uploaded);
         List<String> errors = new ArrayList<>();
 
         if (listings.isBlockedFromListing(userId)) {
-            errors.add("A moderator has temporarily restricted your account from posting listings.");
+            errors.add("A moderator has temporarily restricted your account from posting or editing listings.");
             return new Result(0, errors);
         }
 
-        Map<String, Object> place = listings.profileLocation(userId);
-        if (place.get("latitude") == null || place.get("longitude") == null || place.get("postal_code") == null) {
-            errors.add("Add your ZIP code to your profile before posting, so neighbors near you can find your listing.");
+        Map<String, Object> place = Map.of();
+        if (editingId == null) {
+            place = listings.profileLocation(userId);
+            if (place.get("latitude") == null || place.get("longitude") == null || place.get("postal_code") == null) {
+                errors.add("Add your location to your profile before posting, so neighbors near you can find your listing.");
+            }
+        } else {
+            var owned = listings.ownedListing(editingId, userId);
+            if (owned.isEmpty()) {
+                return new Result(0, List.of("That listing could not be found."));
+            }
+            String status = (String) owned.get().get("listing_status");
+            if (!List.of("active", "reserved", "inactive", "expired").contains(status)) {
+                return new Result(0, List.of("A " + status + " listing can no longer be edited."));
+            }
         }
 
         // what and how
@@ -137,6 +161,19 @@ public class ListingService {
         List<String> savedPhotos = List.of();
         try {
             savedPhotos = photos.save(chosenPhotos);
+            if (editingId != null) {
+                int changed = listings.update(editingId, new NewListing(
+                        userId, categoryId, methodId, f.title(), f.description(),
+                        f.listingType(), f.offeringKind(), tradeWanted, quantity,
+                        quantity == null ? null : f.quantityUnit(),
+                        f.availabilityNotes(), f.pickupDropoffNotes(), toJson(savedPhotos),
+                        null, null, null, null));
+                if (changed == 0) {
+                    photos.deleteQuietly(savedPhotos);
+                    return new Result(0, List.of("This listing can no longer be edited."));
+                }
+                return new Result(editingId, List.of());
+            }
             long id = listings.create(new NewListing(
                     userId, categoryId, methodId, f.title(), f.description(),
                     f.listingType(), f.offeringKind(), tradeWanted, quantity,

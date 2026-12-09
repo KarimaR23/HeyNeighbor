@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Report a Problem</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <div class="pl-wrap rp-wrap">
+      <h1>Report a problem</h1>
+      <p class="pl-lead">Reports about listings, people, messages and reviews go to a Community Moderator.
+        Problems during an exchange go to a Support Coordinator.</p>
+
+      <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+      <!-- the report form for one item -->
+      <form class="pl-form" method="post" th:if="${target != null}" th:action="@{/community/report}">
+        <input type="hidden" name="type" th:value="${target.type}">
+        <input type="hidden" name="id" th:value="${target.listingId != null ? target.listingId : (target.userId != null ? target.userId : (target.conversationId != null ? target.conversationId : (target.reviewId != null ? target.reviewId : target.exchangeId)))}">
+        <input type="hidden" name="msg" th:if="${target.messageNumber != null}" th:value="${target.messageNumber}">
+
+        <div class="pl-errors" th:if="${errors != null and !#lists.isEmpty(errors)}" role="alert">
+          <ul><li th:each="e : ${errors}" th:text="${e}">Problem</li></ul>
+        </div>
+
+        <section class="pl-card">
+          <h2>What you're reporting</h2>
+          <p class="rp-target" th:text="${target.summary}">Listing: Carrots</p>
+          <p class="muted" th:text="${target.type == 'exchange'} ? 'This goes to a Support Coordinator.' : 'This goes to a Community Moderator.'">x</p>
+        </section>
+
+        <section class="pl-card">
+          <h2>What's wrong?</h2>
+          <div class="rp-reasons">
+            <label class="pl-choice" th:each="r : ${reasons}" th:if="${r != 'no_show' or target.type == 'exchange'}">
+              <input type="radio" name="reason" th:value="${r}" th:checked="${form['reason'] == r}">
+              <span class="pl-choice-box"><strong th:text="${
+                    r == 'harassment' ? 'Harassment' : r == 'fraud' ? 'Fraud or scam' : r == 'unsafe' ? 'Unsafe' :
+                    r == 'inappropriate' ? 'Inappropriate' : r == 'spam' ? 'Spam' : r == 'no_show' ? 'Didn''t show up' : 'Something else'}">Spam</strong></span>
+            </label>
+          </div>
+          <label class="pl-field">
+            <span>Tell us what happened <em th:if="${target.type == 'exchange'}">*</em><small th:unless="${target.type == 'exchange'}">(required for "Something else")</small></span>
+            <textarea name="description" rows="4" maxlength="1000" th:text="${form['description']}"></textarea>
+          </label>
+        </section>
+
+        <div class="pl-actions">
+          <a class="pl-cancel" th:href="@{/community/report}">Cancel</a>
+          <button class="cu-apply pl-submit" type="submit">Send report</button>
+        </div>
+      </form>
+
+      <!-- no item chosen yet: how to report, plus recent exchanges -->
+      <th:block th:if="${target == null}">
+        <section class="pl-card rp-how">
+          <h2>How to report something</h2>
+          <ul>
+            <li><strong>A listing:</strong> open it and choose <em>⚑ Report this listing</em>.</li>
+            <li><strong>A person:</strong> open their profile and choose <em>⚑ Report</em>.</li>
+            <li><strong>A message:</strong> in Messages, choose <em>Report</em> under their message.</li>
+            <li><strong>A review:</strong> choose <em>Report</em> under the review.</li>
+            <li><strong>An exchange:</strong> pick it below.</li>
+          </ul>
+        </section>
+        <section class="pl-card" th:if="${!#lists.isEmpty(recentExchanges)}">
+          <h2>A problem with an exchange?</h2>
+          <div class="rp-ex" th:each="d : ${recentExchanges}">
+            <span><strong th:text="${d.listing_title}">Carrots</strong> with <span th:text="${d.other_name}">Rosa</span>
+              <span class="cu-pill" th:classappend="${'cu-pill-' + d.exchange_status}" th:text="${d.exchange_status}">completed</span></span>
+            <a class="cu-btn-small" th:href="@{/community/report(type='exchange', id=${d.exchange_id})}">Report a problem</a>
+          </div>
+        </section>
+      </th:block>
+
+      <section class="cu-section rp-mine" id="mine">
+        <div class="cu-section-head"><h2>My reports</h2></div>
+        <div class="ml-table-wrap" th:if="${!#lists.isEmpty(myReports)}">
+          <table class="ml-table">
+            <thead><tr><th>About</th><th>Reason</th><th>Sent to</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${myReports}">
+              <td>
+                <strong th:text="${#strings.capitalize(r.report_type)}">Listing</strong>
+                <small class="muted" th:text="${r.listing_title != null ? r.listing_title : (r.reported_user_name != null ? r.reported_user_name : (r.review_comment != null ? r.review_comment : ''))}">Carrots</small>
+              </td>
+              <td th:text="${r.reason == 'no_show' ? 'Didn''t show up' : #strings.capitalize(r.reason)}">Spam</td>
+              <td class="muted" th:text="${r.routed_to == 'support_coordinator' ? 'Support Coordinator' : 'Community Moderator'}">Moderator</td>
+              <td><span class="cu-pill" th:classappend="${'cu-pill-' + r.report_status}" th:text="${#strings.replace(r.report_status, '_', ' ')}">open</span></td>
+              <td class="muted" th:text="${#dates.format(r.created_at, 'MMM d')}">Nov 3</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cu-empty" th:if="${#lists.isEmpty(myReports)}">You haven't reported anything.</p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

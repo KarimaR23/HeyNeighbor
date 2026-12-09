@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Messages</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+    <div class="mx" th:classappend="${open != null} ? 'mx-has-open'">
+      <!-- conversation list -->
+      <section class="mx-list" aria-label="Conversations">
+        <div class="mx-list-head">
+          <h1>Inbox</h1>
+          <input type="search" class="mx-filter" placeholder="Find a recent chat" aria-label="Find a chat"
+                 oninput="var q=this.value.toLowerCase();document.querySelectorAll('.mx-thread').forEach(function(t){t.style.display=t.textContent.toLowerCase().indexOf(q)>=0?'':'none';});">
+        </div>
+        <a class="mx-thread" th:each="t : ${threads}" th:href="@{/community/messages/{id}(id=${t.conversation_id})} + '#latest'"
+           th:classappend="${(open != null and open.conversation_id == t.conversation_id) ? 'on' : ''} + ' ' + ${t.unread > 0 ? 'unread' : ''}">
+          <th:block th:replace="~{CommunityFragments :: avatar(${t.other_avatar}, ${t.other_name}, 'md')}"></th:block>
+          <span class="mx-thread-text">
+            <span class="mx-thread-top">
+              <strong th:text="${t.other_name != null ? t.other_name : 'Conversation'}">Old McDonald</strong>
+              <small th:text="${#dates.format(t.last_activity, 'MMM d')}">Nov 3</small>
+            </span>
+            <span class="mx-thread-sub">
+              <span th:if="${t.listing_title != null}" th:text="${t.listing_title}">Carrots</span>
+              <span th:if="${t.last_text != null}">
+                · <span th:text="${t.last_status == 'removed'} ? 'Message removed' : (${t.last_is_mine} ? 'You: ' : '') + ${t.last_text}">I'd love some</span></span>
+              <span th:if="${t.last_text == null}" class="muted">· No messages yet</span>
+            </span>
+          </span>
+          <span class="mx-unread" th:if="${t.unread > 0}" th:text="${t.unread}">2</span>
+        </a>
+        <div class="cu-empty" th:if="${#lists.isEmpty(threads)}">
+          <p>No conversations yet. Message a neighbor from any listing.</p>
+          <a class="cu-apply" th:href="@{/community/listings}">Browse listings</a>
+        </div>
+      </section>
+
+      <!-- open conversation -->
+      <section class="mx-chat" th:if="${open != null}" aria-label="Conversation">
+        <header class="mx-chat-head">
+          <a class="mx-back" th:href="@{/community/messages}" aria-label="Back to inbox">←</a>
+          <a class="mx-who" th:if="${open.other_id != null}" th:href="@{/community/users/{id}(id=${open.other_id})}">
+            <th:block th:replace="~{CommunityFragments :: avatar(${open.other_avatar}, ${open.other_name}, 'md')}"></th:block>
+            <span><strong th:text="${open.other_name}">Sarah</strong>
+              <small th:if="${open.listing_title != null}" th:text="${open.listing_title}">Carrots</small></span>
+          </a>
+          <span class="cu-pill" th:if="${open.exchange_status != null}" th:classappend="${'cu-pill-' + open.exchange_status}"
+                th:text="${open.exchange_status}">reserved</span>
+          <span class="cu-pill" th:if="${open.exchange_status == null and open.request_status != null}"
+                th:classappend="${'cu-pill-' + open.request_status}" th:text="${open.request_status}">pending</span>
+          <span class="mx-head-links">
+            <a th:if="${open.listing_id != null}" th:href="@{/community/listings/{id}(id=${open.listing_id})}">View listing</a>
+            <a th:if="${open.request_id != null}" th:href="@{/community/exchanges}">Requests &amp; Exchanges</a>
+          </span>
+        </header>
+
+        <div class="mx-messages">
+          <p class="mx-day muted" th:if="${#lists.isEmpty(items)}">Say hello! Ask about the listing or arrange a time.</p>
+          <div class="mx-msg" th:each="m, st : ${items}" th:classappend="${m.sender_id == meId} ? 'mine' : 'theirs'"
+               th:id="${st.last} ? 'latest' : null">
+            <div class="mx-bubble" th:classappend="${m.status == 'removed'} ? 'removed'">
+              <span th:if="${m.status != 'removed'}" th:text="${m.text}">Hello</span>
+              <em th:if="${m.status == 'removed'}">This message was removed by a moderator.</em>
+            </div>
+            <div class="mx-meta">
+              <span th:text="${#dates.format(m.sent_at, 'MMM d, h:mm a')}">Nov 3, 4:10 PM</span>
+              <a th:if="${m.sender_id != meId and m.status != 'removed'}" class="mx-report"
+                 th:href="@{/community/report(type='message', id=${open.conversation_id}, msg=${m.number})}">Report</a>
+            </div>
+          </div>
+        </div>
+
+        <form class="mx-reply" method="post" th:if="${!open.is_locked}" th:action="@{/community/messages/{id}(id=${open.conversation_id})}">
+          <textarea name="text" rows="2" maxlength="2000" placeholder="Write a message..." th:text="${draft}" required
+                    onkeydown="if(event.key==='Enter'){if(!event.shiftKey){event.preventDefault();this.form.requestSubmit();}}"></textarea>
+          <button class="cu-apply" type="submit" aria-label="Send">Send ➤</button>
+        </form>
+        <p class="mx-locked muted" th:if="${open.is_locked}">This conversation is closed.</p>
+      </section>
+
+      <section class="mx-chat mx-empty" th:if="${open == null and !#lists.isEmpty(threads)}">
+        <p>Select a conversation to read it.</p>
+      </section>
+    </div>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+<script>
+  // start at the newest message
+  (function () { var b = document.querySelector('.mx-messages'); if (b) b.scrollTop = b.scrollHeight; })();
+</script>
+</body>
+</html>

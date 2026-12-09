@@ -4,6 +4,7 @@
 <!--
   Community User layout: same look as the public home page (index.html) and the Figma Community User screens.
   Other roles keep the shared header in Fragments.html.
+  Every page sets "active" to the address of its menu item (for example /community/messages).
 -->
 <body>
 
@@ -27,17 +28,27 @@
     </form>
 
     <nav class="cu-icons" aria-label="Quick actions">
-      <a th:href="@{/community/listings/new}" title="Post a listing" aria-label="Post a listing" th:classappend="${active == 'post'} ? 'on'">
+      <a th:href="@{/community/listings/new}" title="Post a listing" aria-label="Post a listing"
+         th:classappend="${active == '/community/listings/new'} ? 'on'">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
-      <a th:href="@{/community}" title="Home" aria-label="Home" th:classappend="${active == 'home'} ? 'on'">
+      <a th:href="@{/community}" title="Home" aria-label="Home" th:classappend="${active == '/community'} ? 'on'">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>
-      <a href="#" onclick="return false;" title="Messages" aria-label="Messages">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5l1.4-4A7.5 7.5 0 1 1 8.6 18.6z"/></svg></a>
+      <a th:href="@{/community/messages}" title="Messages" aria-label="Messages" th:classappend="${active == '/community/messages'} ? 'on'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5l1.4-4A7.5 7.5 0 1 1 8.6 18.6z"/></svg>
+        <span class="cu-count" th:if="${unreadMessages != null and unreadMessages > 0}"
+              th:text="${unreadMessages > 9 ? '9+' : unreadMessages}">2</span></a>
+      <a th:href="@{/community/notifications}" title="Notifications" aria-label="Notifications"
+         th:classappend="${active == '/community/notifications'} ? 'on'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <span class="cu-count" th:if="${unreadNotifications != null and unreadNotifications > 0}"
+              th:text="${unreadNotifications > 9 ? '9+' : unreadNotifications}">3</span></a>
     </nav>
 
     <div class="cu-me">
-      <span class="cu-avatar" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">T</span>
-      <span class="cu-me-name" th:text="${currentUser.displayName}">Tom Nguyen</span>
+      <a class="cu-me-link" th:href="@{/community/profile}" title="My profile">
+        <span class="cu-avatar" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">T</span>
+        <span class="cu-me-name" th:text="${currentUser.displayName}">Tom Nguyen</span>
+      </a>
       <form th:action="@{/logout}" method="post">
         <button class="btn" type="submit">Sign out</button>
       </form>
@@ -45,7 +56,7 @@
   </header>
 
   <div class="categories">
-    <a th:href="@{/community/listings}" th:classappend="${active == 'browse' and selectedCategory == null} ? 'on'">
+    <a th:href="@{/community/listings}" th:classappend="${active == '/community/listings' and selectedCategory == null and q != null} ? 'on'">
       <span>✨</span><span>All</span></a>
     <a th:each="c : ${categories}" th:href="@{/community/listings(category=${c.category_id})}"
        th:classappend="${selectedCategory != null and selectedCategory == c.category_id} ? 'on'">
@@ -57,27 +68,35 @@
 <aside class="cu-side" th:fragment="side">
   <p class="cu-side-role">Community User</p>
   <nav aria-label="Community User menu">
-    <a th:href="@{/community}" th:classappend="${active == 'home'} ? 'on'"><span>🏠</span> Home</a>
+    <a th:href="@{/community}" th:classappend="${active == '/community'} ? 'on'"><span>🏠</span> Home</a>
     <th:block th:each="n : ${roleNav}">
-      <a th:if="${n.enabled}" th:href="@{${n.href}}" th:classappend="${(active == 'browse' and n.href == '/community/listings') or (active == 'post' and n.href == '/community/listings/new')} ? 'on'">
+      <a th:if="${n.enabled}" th:href="@{${n.href}}" th:classappend="${active == n.href} ? 'on'">
         <span th:text="${n.icon}">🔎</span> <span th:text="${n.label}">Browse Listings</span></a>
-      <a th:unless="${n.enabled}" href="#" onclick="return false;">
-        <span th:text="${n.icon}">➕</span> <span th:text="${n.label}">Post a Listing</span></a>
     </th:block>
     <hr>
-    <a href="#" onclick="return false;"><span>👤</span> My Profile</a>
-    <a href="#" onclick="return false;"><span>🕘</span> Recently Viewed</a>
-    <a href="#" onclick="return false;"><span>⚠️</span> Report a Problem</a>
+    <a th:href="@{/community/profile}" th:classappend="${active == '/community/profile'} ? 'on'"><span>👤</span> My Profile</a>
   </nav>
 </aside>
 
-<!-- One listing card, same design as "Near you right now" on the public home page -->
-<article class="card" th:fragment="card(item)">
+<!-- Success message and problems after an action (flash attributes "notice" and "problems") -->
+<th:block th:fragment="flash">
+  <p class="cu-success" th:if="${notice != null}" th:text="${notice}" role="status">Saved.</p>
+  <div class="pl-errors" th:if="${problems != null and !#lists.isEmpty(problems)}" role="alert">
+    <ul><li th:each="p : ${problems}" th:text="${p}">Problem</li></ul>
+  </div>
+</th:block>
+
+<!-- One listing card, same design as "Near you right now" on the public home page; the whole card opens the listing -->
+<article class="card cu-card" th:fragment="card(item)">
+  <a class="cu-card-link" th:href="@{/community/listings/{id}(id=${item.listing_id})}"
+     th:attr="aria-label=${'Open ' + item.title}"></a>
   <div class="thumb" th:style="'background:' + ${item.color}">
     <span class="emoji" th:text="${item.emoji}">🥕</span>
     <img class="cu-photo" th:if="${item.photo != null}" th:src="${item.photo}" alt="" loading="lazy" onerror="this.remove()">
     <span class="badge" th:classappend="${item.listing_type == 'trade'} ? 'trade'"
           th:text="${item.listing_type == 'trade'} ? 'Trade' : 'Free'">Free</span>
+    <span class="cu-ribbon" th:if="${item.listing_status != null and item.listing_status != 'active'}"
+          th:text="${#strings.capitalize(item.listing_status)}">Reserved</span>
   </div>
   <div class="info">
     <h3 th:text="${item.title}">Listing title</h3>
@@ -96,6 +115,18 @@
     </div>
   </div>
 </article>
+
+<!-- A person's picture or initial in a circle. size: css class suffix (sm, md, lg) -->
+<th:block th:fragment="avatar(img, name, size)">
+  <img th:if="${img != null}" th:src="${img}" th:class="${'cu-av cu-av-' + size}" alt="">
+  <span th:if="${img == null}" th:class="${'cu-av cu-av-' + size}"
+        th:text="${name != null and !#strings.isEmpty(name) ? #strings.toUpperCase(#strings.substring(name, 0, 1)) : '?'}" aria-hidden="true">R</span>
+</th:block>
+
+<!-- Filled and empty stars for a rating (number or null) -->
+<span class="cu-stars" th:fragment="stars(value)" th:attr="aria-label=${value != null ? value + ' out of 5' : 'No ratings yet'}">
+  <th:block th:each="i : ${#numbers.sequence(1, 5)}"><span th:class="${value != null and value >= i - 0.25} ? 'on' : ''">★</span></th:block>
+</span>
 
 </body>
 </html>

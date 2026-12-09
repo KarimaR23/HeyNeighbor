@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Review</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <div class="pl-wrap">
+      <a class="cu-back" th:href="@{/community/reviews}">← Back to reviews</a>
+      <h1>Rate <span th:text="${x.reviewee_name}">Rosa</span></h1>
+      <p class="pl-lead">For your exchange of <strong th:text="${x.listing_title}">Carrots</strong>.
+        Your review is shown on their profile.</p>
+
+      <div class="pl-errors" th:if="${errors != null and !#lists.isEmpty(errors)}" role="alert">
+        <ul><li th:each="e : ${errors}" th:text="${e}">Problem</li></ul>
+      </div>
+
+      <form class="pl-form" method="post" th:action="@{/community/reviews/new/{id}(id=${x.exchange_id})}">
+        <section class="pl-card">
+          <th:block th:each="q : ${questions}">
+            <fieldset class="rf-row">
+              <legend>
+                <span th:text="${q == 'overall'} ? 'Overall experience' : (${q == 'reliability'} ? 'Reliability' : 'Friendliness')">Overall</span>
+                <em th:if="${q == 'overall'}">*</em>
+                <small th:if="${q == 'reliability'}">Did they show up and do what they said?</small>
+                <small th:if="${q == 'friendliness'}">Were they kind and easy to talk to?</small>
+              </legend>
+              <div class="rf-stars">
+                <th:block th:each="n : ${#numbers.sequence(5, 1, -1)}">
+                  <input type="radio" th:name="${q}" th:id="${q + n}" th:value="${n}" th:checked="${form[q] == #strings.toString(n)}">
+                  <label th:for="${q + n}" th:title="${n + ' star' + (n == 1 ? '' : 's')}">★</label>
+                </th:block>
+              </div>
+            </fieldset>
+          </th:block>
+          <label class="pl-field">
+            <span>Comment <small>(optional)</small></span>
+            <textarea name="comment" rows="4" maxlength="1000" th:text="${form['comment']}"
+                      placeholder="How did the exchange go?"></textarea>
+          </label>
+        </section>
+        <div class="pl-actions">
+          <a class="pl-cancel" th:href="@{/community/reviews}">Cancel</a>
+          <button class="cu-apply pl-submit" type="submit">Post review</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>My Listings</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <div class="cu-page-head">
+      <div>
+        <h1>My Listings</h1>
+        <p class="meta">Edit, deactivate, reserve or remove what you've posted.
+          <a th:if="${pendingTotal > 0}" th:href="@{/community/exchanges(tab='received')}" class="cu-link">
+            <span th:text="${pendingTotal}">2</span> request(s) waiting for you →</a></p>
+      </div>
+      <a class="cu-apply" th:href="@{/community/listings/new}">➕ Create new listing</a>
+    </div>
+
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+    <nav class="cu-tabs" aria-label="Listing status">
+      <a th:href="@{/community/my/listings}" th:classappend="${tab == 'open'} ? 'on'">Open <strong th:text="${openCount}">3</strong></a>
+      <a th:href="@{/community/my/listings(show='closed')}" th:classappend="${tab == 'closed'} ? 'on'">Closed <strong th:text="${closedCount}">5</strong></a>
+    </nav>
+
+    <div class="ml-table-wrap" th:if="${!#lists.isEmpty(rows)}">
+      <table class="ml-table">
+        <thead>
+        <tr><th>Listing</th><th>Type</th><th>Status</th><th class="num">Requests</th><th class="num">Saves</th><th class="num">Views</th><th>Posted</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${rows}">
+          <td>
+            <a class="ml-item" th:href="@{/community/listings/{id}(id=${r.listing_id})}">
+              <span class="ml-thumb" th:style="'background:' + ${r.color}">
+                <span th:text="${r.emoji}">🥕</span>
+                <img th:if="${r.photo != null}" th:src="${r.photo}" alt="" onerror="this.remove()">
+              </span>
+              <span><strong th:text="${r.title}">Carrots</strong>
+                <small th:text="${r.category_name + (r.quantity_available != null ? ' · ' + r.quantity_available + ' ' + (r.quantity_unit != null ? r.quantity_unit : '') + ' left' : '')}">Food</small></span>
+            </a>
+          </td>
+          <td><span class="badge-inline" th:classappend="${r.listing_type == 'trade'} ? 'trade'"
+                    th:text="${r.listing_type == 'trade'} ? 'Trade' : 'Free'">Free</span></td>
+          <td><span class="cu-pill" th:classappend="${'cu-pill-' + r.listing_status}" th:text="${r.listing_status}">active</span></td>
+          <td class="num">
+            <a th:if="${r.pending_requests > 0}" class="ml-badge" th:href="@{/community/exchanges(tab='received')}" th:text="${r.pending_requests}">2</a>
+            <span th:if="${r.pending_requests == 0}" class="muted">0</span>
+          </td>
+          <td class="num" th:text="${r.favorite_count}">4</td>
+          <td class="num" th:text="${r.view_count}">12</td>
+          <td class="muted" th:text="${#dates.format(r.created_at, 'MMM d')}">Nov 2</td>
+          <td class="ml-actions">
+            <a th:if="${r.listing_status == 'active' or r.listing_status == 'reserved' or r.listing_status == 'inactive' or r.listing_status == 'expired'}"
+               class="cu-btn-small" th:href="@{/community/my/listings/{id}/edit(id=${r.listing_id})}">Edit</a>
+            <form method="post" th:action="@{/community/my/listings/{id}/status(id=${r.listing_id})}" th:if="${r.listing_status == 'active'}">
+              <button class="cu-btn-small" name="action" value="reserve" type="submit" title="Hold it for someone">Reserve</button>
+              <button class="cu-btn-small" name="action" value="deactivate" type="submit" title="Hide it from the feed for now">Deactivate</button>
+            </form>
+            <form method="post" th:action="@{/community/my/listings/{id}/status(id=${r.listing_id})}"
+                  th:if="${r.listing_status == 'reserved' and !r.has_reserved_exchange}">
+              <button class="cu-btn-small" name="action" value="release" type="submit">Mark available</button>
+            </form>
+            <a class="cu-btn-small" th:if="${r.has_reserved_exchange}" th:href="@{/community/exchanges(tab='exchanges')}">Exchange →</a>
+            <form method="post" th:action="@{/community/my/listings/{id}/status(id=${r.listing_id})}"
+                  th:if="${r.listing_status == 'inactive' or r.listing_status == 'expired'}">
+              <button class="cu-btn-small" name="action" value="reactivate" type="submit">Reactivate</button>
+            </form>
+            <form method="post" th:action="@{/community/my/listings/{id}/status(id=${r.listing_id})}"
+                  th:if="${(r.listing_status == 'active' or r.listing_status == 'inactive' or r.listing_status == 'reserved' or r.listing_status == 'expired') and !r.has_reserved_exchange}"
+                  onsubmit="return confirm('Remove this listing? This cannot be undone.');">
+              <button class="cu-btn-small danger" name="action" value="remove" type="submit">Remove</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cu-empty" th:if="${#lists.isEmpty(rows)}">
+      <p th:text="${tab == 'open'} ? 'You have no open listings.' : 'Nothing here yet. Completed, deactivated and removed listings show up here.'">None</p>
+      <a class="cu-apply" th:if="${tab == 'open'}" th:href="@{/community/listings/new}">Post your first listing</a>
+    </div>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

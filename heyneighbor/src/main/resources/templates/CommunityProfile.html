@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Profile</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+    <section class="pf-head">
+      <th:block th:replace="~{CommunityFragments :: avatar(${p.avatar_image}, ${p.org_name != null ? p.org_name : p.display_name}, 'xl')}"></th:block>
+      <h1 th:text="${p.org_name != null ? p.org_name : p.display_name}">Old McDonald</h1>
+      <p class="pf-sub" th:if="${p.org_name != null}">Community Partner · managed by <span th:text="${p.display_name}">x</span></p>
+      <p class="pf-rating">
+        <span th:replace="~{CommunityFragments :: stars(${p.rating})}"></span>
+        <span th:if="${p.review_count > 0}" th:text="${p.rating + ' · ' + p.review_count + ' review' + (p.review_count == 1 ? '' : 's')}">4.5 · 3 reviews</span>
+        <span th:if="${p.review_count == 0}">No reviews yet</span>
+        · Joined <span th:text="${#dates.format(p.created_at, 'MMM yyyy')}">Aug 2026</span>
+        <span th:if="${p.city != null}" th:text="${' · ' + p.city + (p.state != null ? ', ' + p.state : '')}"> · Atlanta</span>
+      </p>
+      <div class="pf-buttons">
+        <a class="cu-apply" th:if="${mine}" th:href="@{/community/profile/edit}">Edit profile</a>
+        <a class="cu-report-link" th:unless="${mine}" th:href="@{/community/report(type='user', id=${p.user_id})}">⚑ Report</a>
+      </div>
+    </section>
+
+    <section class="pf-stats">
+      <div><strong th:text="${p.exchange_count}">12</strong><span>Exchanges</span></div>
+      <div><strong th:text="${p.reliability != null ? p.reliability : '–'}">4.8</strong><span>Reliability</span></div>
+      <div><strong th:text="${p.friendliness != null ? p.friendliness : '–'}">5.0</strong><span>Friendliness</span></div>
+      <div><strong th:text="${#lists.size(listingsOf)}">3</strong><span>Active listings</span></div>
+    </section>
+
+    <section class="cu-section">
+      <h2 class="pf-h2">About</h2>
+      <p class="pf-bio" th:if="${p.bio != null}" th:text="${p.bio}">I've had a farm for as long as I can remember.</p>
+      <p class="muted" th:if="${p.bio == null}" th:text="${mine} ? 'Add a short bio so neighbors know who they are trading with.' : 'No bio yet.'">No bio yet.</p>
+      <h2 class="pf-h2" th:if="${!#lists.isEmpty(offering)}">Services/Goods Offering</h2>
+      <div class="pf-tags" th:if="${!#lists.isEmpty(offering)}">
+        <span class="ld-tag" th:each="o : ${offering}" th:text="${o}">Food</span>
+      </div>
+    </section>
+
+    <section class="cu-section">
+      <div class="cu-section-head"><h2>Recent listings</h2>
+        <a th:if="${mine}" th:href="@{/community/my/listings}">Manage my listings →</a></div>
+      <div class="grid" th:if="${!#lists.isEmpty(listingsOf)}">
+        <th:block th:each="item : ${listingsOf}"><article th:replace="~{CommunityFragments :: card(${item})}"></article></th:block>
+      </div>
+      <p class="cu-empty" th:if="${#lists.isEmpty(listingsOf)}">No active listings right now.</p>
+    </section>
+
+    <section class="cu-section" id="reviews">
+      <div class="cu-section-head"><h2>Reviews</h2></div>
+      <article class="rv-card" th:each="r : ${reviews}">
+        <a class="rv-who" th:href="@{/community/users/{id}(id=${r.reviewer_id})}">
+          <th:block th:replace="~{CommunityFragments :: avatar(${r.reviewer_avatar}, ${r.reviewer_name}, 'sm')}"></th:block>
+          <strong th:text="${r.reviewer_name}">Tom</strong>
+        </a>
+        <span th:replace="~{CommunityFragments :: stars(${r.overall_rating})}"></span>
+        <span class="muted rv-when" th:text="${#dates.format(r.created_at, 'MMM d, yyyy')}">Nov 3</span>
+        <p class="rv-text" th:if="${r.comment != null}" th:text="${r.comment}">Great!</p>
+        <p class="rv-sub muted">
+          <span th:text="${'For ' + r.listing_title}">For carrots</span>
+          <span th:if="${r.reliability_rating != null}" th:text="${' · reliability ' + r.reliability_rating + '/5'}"></span>
+          <span th:if="${r.friendliness_rating != null}" th:text="${' · friendliness ' + r.friendliness_rating + '/5'}"></span>
+          <a class="mx-report" th:if="${r.reviewer_id != meId}" th:href="@{/community/report(type='review', id=${r.review_id})}">Report</a>
+        </p>
+      </article>
+      <p class="cu-empty" th:if="${#lists.isEmpty(reviews)}">No reviews yet. Reviews appear after completed exchanges.</p>
+    </section>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

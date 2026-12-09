@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Notifications</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <div class="cu-page-head">
+      <div>
+        <h1>Notifications</h1>
+        <p class="meta">Updates about your listings, requests, exchanges, messages and reviews.</p>
+      </div>
+      <form method="post" th:action="@{/community/notifications/read-all}" th:if="${unreadNotifications > 0}">
+        <button class="cu-btn-ghost" type="submit">Mark all read</button>
+      </form>
+    </div>
+
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+    <div class="nt-list">
+      <a class="nt-item" th:each="n : ${items}" th:href="@{/community/notifications/{id}(id=${n.notification_id})}"
+         th:classappend="${!n.is_read} ? 'unread'">
+        <span class="nt-icon" th:text="${
+            n.notification_type == 'new_message' ? '💬' :
+            n.notification_type == 'request_received' ? '📨' :
+            n.notification_type == 'trade_proposed' ? '🔁' :
+            n.notification_type == 'request_approved' or n.notification_type == 'exchange_reserved' ? '✅' :
+            n.notification_type == 'request_declined' or n.notification_type == 'exchange_cancelled' ? '✖️' :
+            n.notification_type == 'exchange_completed' ? '🎉' :
+            n.notification_type == 'review_received' ? '⭐' :
+            n.notification_type == 'report_update' ? '⚑' : '🔔'}">🔔</span>
+        <span class="nt-text">
+          <strong th:text="${n.title}">New request for Carrots</strong>
+          <span th:if="${n.body != null}" th:text="${n.body}">Tom asked for your listing.</span>
+        </span>
+        <span class="nt-when" th:text="${#dates.format(n.created_at, 'MMM d, h:mm a')}">Nov 3</span>
+        <span class="nt-dot" th:if="${!n.is_read}" aria-label="Unread"></span>
+      </a>
+      <p class="cu-empty" th:if="${#lists.isEmpty(items)}">No notifications yet.</p>
+    </div>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

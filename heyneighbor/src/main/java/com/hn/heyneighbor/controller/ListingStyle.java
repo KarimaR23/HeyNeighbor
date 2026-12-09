@@ -73,6 +73,19 @@ final class ListingStyle {
         return ours || path.startsWith("https://") ? path : null;
     }
 
+    /** All photos from listing.listing_images that are safe to show, in order (our uploads and https links). */
+    static List<String> allPhotos(Object listingImages) {
+        List<String> photos = new java.util.ArrayList<>();
+        if (listingImages == null) return photos;
+        Matcher m = FIRST_STRING.matcher(listingImages.toString());
+        while (m.find()) {
+            String path = m.group(1);
+            boolean ours = path.startsWith("/uploads/listings/") && !path.contains("..");
+            if (ours || path.startsWith("https://")) photos.add(path);
+        }
+        return photos;
+    }
+
     /** Adds "emoji" to each category row, for the category chips. */
     static List<Map<String, Object>> decorateCategories(List<Map<String, Object>> categories) {
         for (Map<String, Object> c : categories) {

@@ -17,6 +17,14 @@ public final class AccessRules {
     private static final List<Rule> RULES = List.of(
             // more specific paths first: the first matching rule wins
             new Rule("/community/listings/new", "listing.create"),
+            new Rule("/community/my/listings", "listing.edit_own"),
+            new Rule("/community/exchanges", "exchange.participate"),
+            new Rule("/community/reviews", "review.create"),
+            new Rule("/community/messages", "message.send"),
+            new Rule("/community/notifications", "notification.view"),
+            new Rule("/community/profile", "profile.edit_own"),
+            new Rule("/community/report", "report.create"),
+            new Rule("/community/reports", "report.create"),
             new Rule("/partner/listings/new", "listing.create"),
             new Rule("/partner/listings/edit", "listing.edit_own"),
             new Rule("/partner/organization", "organization.edit_own"),

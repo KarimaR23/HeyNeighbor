@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Reviews</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <div class="cu-page-head">
+      <div>
+        <h1>Reviews</h1>
+        <p class="meta">Rate the people you exchanged with. Ratings build each neighbor's community reputation.</p>
+      </div>
+      <div class="rv-summary">
+        <span th:replace="~{CommunityFragments :: stars(${me['rating']})}"></span>
+        <strong th:text="${me['rating'] != null ? me['rating'] : '–'}">4.8</strong>
+        <span class="muted" th:text="${'your rating · ' + (me['review_count'] != null ? me['review_count'] : 0) + ' reviews'}">your rating</span>
+      </div>
+    </div>
+
+    <th:block th:replace="~{CommunityFragments :: flash}"></th:block>
+
+    <section class="cu-section">
+      <div class="cu-section-head"><h2>Waiting for your review</h2></div>
+      <article class="ex-card ex-attn" th:each="d : ${toReview}">
+        <div class="ex-head">
+          <span class="ex-kind">Exchange for</span>
+          <a class="ex-listing" th:href="@{/community/listings/{id}(id=${d.listing_id})}" th:text="${d.listing_title}">Carrots</a>
+          <span class="ex-kind">with</span>
+          <a class="ex-person" th:href="@{/community/users/{id}(id=${d.other_id})}"><strong th:text="${d.other_name}">Rosa</strong></a>
+          <span class="ex-when" th:if="${d.completed_at != null}" th:text="${'completed ' + #dates.format(d.completed_at, 'MMM d')}">Nov 3</span>
+        </div>
+        <div class="ex-actions">
+          <a class="cu-apply" th:href="@{/community/reviews/new/{id}(id=${d.exchange_id})}">★ Rate <span th:text="${d.other_name}">Rosa</span></a>
+        </div>
+      </article>
+      <p class="cu-empty" th:if="${#lists.isEmpty(toReview)}">You're all caught up. Completed exchanges show up here to review.</p>
+    </section>
+
+    <section class="cu-section">
+      <div class="cu-section-head"><h2>What neighbors said about you</h2>
+        <a th:href="@{/community/profile} + '#reviews'">See on my profile →</a></div>
+      <article class="rv-card" th:each="r : ${aboutMe}">
+        <a class="rv-who" th:href="@{/community/users/{id}(id=${r.reviewer_id})}">
+          <th:block th:replace="~{CommunityFragments :: avatar(${r.reviewer_avatar}, ${r.reviewer_name}, 'sm')}"></th:block>
+          <strong th:text="${r.reviewer_name}">Tom</strong>
+        </a>
+        <span th:replace="~{CommunityFragments :: stars(${r.overall_rating})}"></span>
+        <span class="muted rv-when" th:text="${#dates.format(r.created_at, 'MMM d, yyyy')}">Nov 3</span>
+        <p class="rv-text" th:if="${r.comment != null}" th:text="${r.comment}">Great!</p>
+        <p class="rv-sub muted"><span th:text="${'For ' + r.listing_title}">For carrots</span>
+          <a class="mx-report" th:href="@{/community/report(type='review', id=${r.review_id})}">Report</a></p>
+      </article>
+      <p class="cu-empty" th:if="${#lists.isEmpty(aboutMe)}">No reviews yet.</p>
+    </section>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+</body>
+</html>

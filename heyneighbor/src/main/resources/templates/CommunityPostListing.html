@@ -10,15 +10,16 @@
 
   <main class="cu-main">
     <div class="pl-wrap">
-      <h1>Post a listing</h1>
-      <p class="pl-lead">Give something away or offer a trade to neighbors near you.</p>
+      <a class="cu-back" th:if="${editing}" th:href="@{/community/my/listings}">← Back to My Listings</a>
+      <h1 th:text="${heading}">Post a listing</h1>
+      <p class="pl-lead" th:text="${editing} ? 'Update the details neighbors see. Requests already made stay as they are.' : 'Give something away or offer a trade to neighbors near you.'">Give something away or offer a trade to neighbors near you.</p>
 
       <div class="pl-errors" th:if="${errors != null and !#lists.isEmpty(errors)}" role="alert">
         <strong>Please fix the following:</strong>
         <ul><li th:each="e : ${errors}" th:text="${e}">Enter a title.</li></ul>
       </div>
 
-      <form class="pl-form" method="post" th:action="@{/community/listings/new}" enctype="multipart/form-data">
+      <form class="pl-form" method="post" th:action="@{${formAction}}" enctype="multipart/form-data">
 
         <!-- 1. What and how -->
         <section class="pl-card">
@@ -97,6 +98,10 @@
         <!-- 3. Photos -->
         <section class="pl-card">
           <h2>Photos <small>(optional)</small></h2>
+          <div class="pl-current" th:if="${editing and !#lists.isEmpty(currentPhotos)}">
+            <img th:each="ph : ${currentPhotos}" th:src="${ph}" alt="" onerror="this.remove()">
+            <p class="muted">Current photos. Choosing new photos replaces them.</p>
+          </div>
           <label class="pl-drop">
             <input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp">
             <span class="pl-drop-icon">📷</span>
@@ -136,14 +141,15 @@
             📍 Shown to neighbors near
             <strong th:if="${location.postal_code != null}">
               <span th:text="${location.city}">Atlanta</span> <span th:text="${location.postal_code}">30303</span></strong>
-            <strong th:if="${location.postal_code == null}">your profile location (not set yet)</strong>
+            <strong th:if="${location.postal_code == null}">your profile location (not set yet:
+              <a class="cu-link" th:href="@{/community/profile/edit}">set it in your profile</a>)</strong>
             <span class="pl-muted">· from your profile</span>
           </p>
         </section>
 
         <div class="pl-actions">
-          <a class="pl-cancel" th:href="@{/community/listings}">Cancel</a>
-          <button class="cu-apply pl-submit" type="submit">Publish listing</button>
+          <a class="pl-cancel" th:href="${editing} ? @{/community/my/listings} : @{/community/listings}">Cancel</a>
+          <button class="cu-apply pl-submit" type="submit" th:text="${submitLabel}">Publish listing</button>
         </div>
       </form>
     </div>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Edit Profile</title></head>
+<body class="cu">
+<th:block th:replace="~{CommunityFragments :: top}"></th:block>
+
+<div class="cu-shell">
+  <aside th:replace="~{CommunityFragments :: side}"></aside>
+
+  <main class="cu-main">
+    <div class="pl-wrap">
+      <a class="cu-back" th:href="@{/community/profile}">← Back to my profile</a>
+      <h1>Edit profile</h1>
+      <p class="pl-lead">This is what neighbors see when they look at your listings and reviews.</p>
+
+      <div class="pl-errors" th:if="${errors != null and !#lists.isEmpty(errors)}" role="alert">
+        <strong>Please fix the following:</strong>
+        <ul><li th:each="e : ${errors}" th:text="${e}">Problem</li></ul>
+      </div>
+
+      <form class="pl-form" method="post" th:action="@{/community/profile/edit}" enctype="multipart/form-data">
+        <section class="pl-card pe-photo">
+          <th:block th:replace="~{CommunityFragments :: avatar(${own.avatar_image}, ${own.display_name}, 'xl')}"></th:block>
+          <div>
+            <h2>Profile picture</h2>
+            <label class="cu-btn-ghost pe-upload">
+              <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"
+                     onchange="var f=this.files[0];if(f){var i=document.querySelector('.pe-photo .cu-av');var img=document.createElement('img');img.className=i.className;img.src=URL.createObjectURL(f);i.replaceWith(img);}">
+              Choose a photo
+            </label>
+            <p class="muted">JPG, PNG or WebP, up to 5 MB.</p>
+          </div>
+        </section>
+
+        <section class="pl-card">
+          <h2>About you</h2>
+          <label class="pl-field"><span>Display name <em>*</em></span>
+            <input type="text" name="displayName" maxlength="100" th:value="${form.display_name}"></label>
+          <label class="pl-field"><span>Bio <small>(optional)</small></span>
+            <textarea name="bio" rows="4" maxlength="1000" th:text="${form.bio}"
+                      placeholder="What you like to share, what you're looking for, how to reach you."></textarea></label>
+          <label class="pl-field"><span>Phone <small>(optional)</small></span>
+            <input type="tel" name="phone" maxlength="20" th:value="${form.phone}" placeholder="(404) 555-0100"></label>
+          <p class="muted">Email: <span th:text="${own.email}">me@example.com</span></p>
+        </section>
+
+        <section class="pl-card">
+          <h2>Location and search distance</h2>
+          <div class="pl-row">
+            <label class="pl-field"><span>City</span>
+              <input type="text" name="city" maxlength="100" th:value="${form.city}"></label>
+            <label class="pl-field"><span>State</span>
+              <input type="text" name="state" maxlength="50" th:value="${form.state}"></label>
+          </div>
+          <div class="pl-row">
+            <label class="pl-field"><span>ZIP code</span>
+              <input type="text" name="postalCode" maxlength="10" inputmode="numeric" th:value="${form.postal_code}"></label>
+            <label class="pl-field"><span>Default search distance</span>
+              <select name="radius">
+                <option value="">Any distance</option>
+                <option th:each="mi : ${radiusOptions}" th:value="${mi}" th:text="${mi + ' miles'}"
+                        th:selected="${form.default_search_radius_miles == #strings.toString(mi)}">5 miles</option>
+              </select></label>
+          </div>
+          <input type="hidden" name="latitude" id="pe-lat" th:value="${form.latitude}">
+          <input type="hidden" name="longitude" id="pe-lon" th:value="${form.longitude}">
+          <div class="pe-locate">
+            <button type="button" class="cu-btn-ghost" id="pe-locate">📍 Use my current location</button>
+            <span class="muted" id="pe-loc-status"
+                  th:text="${form.latitude != '' ? 'Location set. Listings and distance searches use it.' : 'No location yet. Distance search and posting need one.'}">Location set.</span>
+          </div>
+        </section>
+
+        <div class="pl-actions">
+          <a class="pl-cancel" th:href="@{/community/profile}">Cancel</a>
+          <button class="cu-apply pl-submit" type="submit">Save profile</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
+<script>
+  // fills the hidden latitude/longitude from the browser, with the person's permission
+  (function () {
+    var btn = document.getElementById('pe-locate'), status = document.getElementById('pe-loc-status');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      if (!navigator.geolocation) { status.textContent = 'This browser cannot share a location.'; return; }
+      status.textContent = 'Finding you...';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        document.getElementById('pe-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('pe-lon').value = pos.coords.longitude.toFixed(6);
+        status.textContent = 'Got it. Save your profile to keep this location.';
+      }, function () { status.textContent = 'Location was not shared. You can still save the rest.'; },
+      { timeout: 10000 });
+    });
+  })();
+</script>
+</body>
+</html>
