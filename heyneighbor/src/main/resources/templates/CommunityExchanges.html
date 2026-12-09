@@ -20,11 +20,11 @@
 
     <nav class="cu-tabs" aria-label="Requests and exchanges">
       <a th:href="@{/community/exchanges(tab='received')}" th:classappend="${tab == 'received'} ? 'on'">
-        Received <strong th:text="${pendingReceived}">1</strong></a>
+        Received <strong th:text="${#lists.size(received)}">1</strong></a>
       <a th:href="@{/community/exchanges(tab='sent')}" th:classappend="${tab == 'sent'} ? 'on'">
-        Sent <strong th:text="${pendingSent}">2</strong></a>
+        Sent <strong th:text="${#lists.size(sent)}">2</strong></a>
       <a th:href="@{/community/exchanges(tab='exchanges')}" th:classappend="${tab == 'exchanges'} ? 'on'">
-        Exchanges <strong th:text="${reservedCount}">1</strong></a>
+        Exchanges <strong th:text="${#lists.size(deals)}">1</strong></a>
     </nav>
 
     <!-- ===================== received: requests and trade offers on my listings ===================== -->
