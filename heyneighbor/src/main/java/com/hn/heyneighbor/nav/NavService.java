@@ -42,9 +42,10 @@ public class NavService {
                     new NavItem("Requests for Our Listings", "/partner/requests", true, "📨", "See who has asked for your goods and services"),
                     new NavItem("Our Listings", "/partner/listings", true, "📦", "Post and manage your organization's resources"),
                     new NavItem("Distribution and Service History", "/partner/history", true, "🤝", "View previous listings and completed distributions"),
-                    new NavItem("Messages", "#", false, "💬", "Talk with the people you serve"),
+                    new NavItem("Messages", "/partner/messages", true, "💬", "Talk with the people you serve"),
                     new NavItem("Organization Profile", "/partner/organization", true, "🏢", "Hours, services and contact details"),
-                    new NavItem("Feedback", "/partner/feedback", true, "⭐", "Reviews of your organization")
+                    new NavItem("Feedback", "/partner/feedback", true, "⭐", "Reviews of your organization"),
+                    new NavItem("Report a Problem", "/partner/reports", true, "🚩", "Report inappropriate behavior or exchange problems")
             ),
 
             "moderator", List.of(

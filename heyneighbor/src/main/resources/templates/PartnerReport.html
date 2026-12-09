@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{Fragments :: head(${pageTitle})}"></head>
+
+<body>
+
+<style>
+    .report-section {
+        background: #ffffff;
+        border: 1px solid #e0e4eb;
+        border-radius: 10px;
+        padding: 24px;
+        margin: 24px 0;
+    }
+
+    .report-section h2 {
+        margin-top: 0;
+    }
+
+    .report-section label {
+        display: block;
+        font-weight: 600;
+        margin: 16px 0 8px;
+    }
+
+    .report-section select,
+    .report-section textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font: inherit;
+    }
+
+    .report-section textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .report-button {
+        background: #1e40af;
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        margin-top: 20px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+</style>
+
+<header th:replace="~{Fragments :: header}"></header>
+
+<main class="container">
+
+    <h1>Report a Problem</h1>
+
+    <p>Report inappropriate user behavior, fraudulent requests,
+        unsafe exchanges, or other problems requiring assistance.</p>
+
+    <p th:if="${success}"
+       th:text="${success}"
+       style="color: #166534;"></p>
+
+    <p th:if="${error}"
+       th:text="${error}"
+       style="color: #b91c1c;"></p>
+
+    <!-- User reporting form -->
+    <section class="report-section">
+
+        <h2>Report a User</h2>
+
+        <p>Submit a report about a Community User to a Moderator.</p>
+
+        <p th:if="${#lists.isEmpty(reportableUsers)}">
+            No users are currently available to report.
+        </p>
+
+        <form th:unless="${#lists.isEmpty(reportableUsers)}"
+              th:action="@{/partner/reports}"
+              method="post">
+
+            <input type="hidden" name="reportType" value="user">
+
+            <label for="reportedUserId">Select User</label>
+
+            <select id="reportedUserId"
+                    name="reportedUserId" required>
+
+                <option value="">Select a user</option>
+
+                <option th:each="user : ${reportableUsers}"
+                        th:value="${user.user_id}"
+                        th:text="${user.display_name}">
+                </option>
+
+            </select>
+
+            <label for="userReason">Reason</label>
+
+            <select id="userReason" name="reason" required>
+                <option value="">Select a reason</option>
+                <option value="harassment">Harassment</option>
+                <option value="fraud">Fraudulent Request</option>
+                <option value="unsafe">Unsafe Behavior</option>
+                <option value="inappropriate">Inappropriate Behavior</option>
+                <option value="spam">Spam</option>
+                <option value="no_show">No Show</option>
+                <option value="other">Other</option>
+            </select>
+
+            <label for="userDescription">Description</label>
+
+            <textarea id="userDescription"
+                      name="description"
+                      maxlength="2000"
+                      placeholder="Describe the problem..."
+                      required></textarea>
+
+            <button type="submit" class="report-button">
+                Submit User Report
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Exchange reporting form -->
+    <section class="report-section">
+
+        <h2>Report an Exchange Problem</h2>
+
+        <p>Submit an exchange problem to a Support Coordinator.</p>
+
+        <p th:if="${#lists.isEmpty(reportableExchanges)}">
+            No exchanges are currently available to report.
+        </p>
+
+        <form th:unless="${#lists.isEmpty(reportableExchanges)}"
+              th:action="@{/partner/reports}"
+              method="post">
+
+            <input type="hidden" name="reportType" value="exchange">
+
+            <label for="exchangeId">Select Exchange</label>
+
+            <select id="exchangeId" name="exchangeId" required>
+
+                <option value="">Select an exchange</option>
+
+                <option th:each="exchange : ${reportableExchanges}"
+                        th:value="${exchange.exchange_id}"
+                        th:text="${exchange.title + ' - ' +
+                        exchange.recipient + ' (#' +
+                        exchange.exchange_id + ')'}">
+                </option>
+
+            </select>
+
+            <label for="exchangeReason">Reason</label>
+
+            <select id="exchangeReason" name="reason" required>
+                <option value="">Select a reason</option>
+                <option value="unsafe">Unsafe Exchange</option>
+                <option value="fraud">Fraud</option>
+                <option value="harassment">Harassment</option>
+                <option value="inappropriate">Inappropriate Behavior</option>
+                <option value="spam">Spam</option>
+                <option value="no_show">No Show</option>
+                <option value="other">Other</option>
+            </select>
+
+            <label for="exchangeDescription">Description</label>
+
+            <textarea id="exchangeDescription"
+                      name="description"
+                      maxlength="2000"
+                      placeholder="Describe the exchange problem..."
+                      required></textarea>
+
+            <button type="submit" class="report-button">
+                Submit Exchange Report
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>Hey Neighbor</footer>
+
+</body>
+</html>

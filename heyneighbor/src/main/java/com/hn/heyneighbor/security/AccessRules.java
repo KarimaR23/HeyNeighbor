@@ -23,6 +23,8 @@ public final class AccessRules {
             new Rule("/partner/requests/manage", "request.manage_org"),
             new Rule("/partner/history", "history.view_org"),
             new Rule("/partner/feedback", "review.view_org"),
+            new Rule("/partner/reports", "report.create"),
+            new Rule("/partner/messages", "message.communicate"),
             new Rule("/admin/categories", "category.manage"),
             new Rule("/admin/reports", "report.generate"),
             new Rule("/admin/account-status", "account.change_status"),
