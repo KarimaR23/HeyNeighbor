@@ -818,3 +818,6 @@ p.cu-empty { margin:0; }
     .mx-msg { max-width:88%; }
     .ld-facts { grid-template-columns:100px 1fr; }
 }
+/* "Message" on a partner's listing jumps to the request form */
+.ld-box[id] { scroll-margin-top:1rem; }
+.ld-box:target { outline:3px solid var(--red); outline-offset:2px; }

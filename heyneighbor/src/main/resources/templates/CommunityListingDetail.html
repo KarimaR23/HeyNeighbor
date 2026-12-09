@@ -121,7 +121,7 @@
           <th:block th:if="${myRequest == null}">
             <div class="ld-box ld-muted" th:if="${l.listing_status != 'active' or l.is_expired}">
               <h2 th:text="${l.listing_status == 'completed'} ? 'This has already been given away' : 'Not available right now'">Not available</h2>
-              <p class="muted">Save it to your favorites or message the owner to ask about it.</p>
+              <p class="muted" th:text="${l.organization_id == null} ? 'Save it to your favorites or message the owner to ask about it.' : 'Save it to your favorites to find it again later.'">Save it to your favorites.</p>
             </div>
 
             <div class="ld-box ld-muted" th:if="${l.listing_status == 'active' and !l.is_expired and restricted}">
@@ -130,9 +130,11 @@
             </div>
 
             <!-- Request Item or Service -->
-            <form class="ld-box" method="post" th:if="${l.listing_status == 'active' and !l.is_expired and !restricted and l.listing_type == 'gift'}"
+            <form class="ld-box" id="request" method="post" th:if="${l.listing_status == 'active' and !l.is_expired and !restricted and l.listing_type == 'gift'}"
                   th:action="@{/community/exchanges/request/{id}(id=${l.listing_id})}">
               <h2>Request this</h2>
+              <p class="muted" th:if="${l.organization_id != null}">Your message goes straight to
+                <strong th:text="${l.posted_by}">the organization</strong>'s inbox, and you can keep talking in Messages.</p>
               <label class="pl-field">
                 <span>Message to <span th:text="${l.posted_by}">owner</span> <small>(optional)</small></span>
                 <textarea name="message" rows="3" maxlength="1000"
@@ -146,7 +148,7 @@
             </form>
 
             <!-- Propose and Manage Trade -->
-            <form class="ld-box" method="post" th:if="${l.listing_status == 'active' and !l.is_expired and !restricted and l.listing_type == 'trade'}"
+            <form class="ld-box" id="request" method="post" th:if="${l.listing_status == 'active' and !l.is_expired and !restricted and l.listing_type == 'trade'}"
                   th:action="@{/community/exchanges/trade/{id}(id=${l.listing_id})}">
               <h2>Propose a trade</h2>
               <p class="muted" th:if="${l.trade_wanted != null}">They're looking for: <strong th:text="${l.trade_wanted}">x</strong></p>
@@ -170,9 +172,13 @@
           </th:block>
 
           <div class="ld-secondary">
-            <form method="post" th:action="@{/community/messages/start/{id}(id=${l.listing_id})}">
+            <!-- people: a question thread. Partners: the request's conversation (what their Messages page shows) -->
+            <form method="post" th:if="${l.organization_id == null or myRequest != null}" th:action="@{/community/messages/start/{id}(id=${l.listing_id})}">
               <button type="submit" class="cu-btn-ghost">💬 Message <span th:text="${l.posted_by}">owner</span></button>
             </form>
+            <a class="cu-btn-ghost" href="#request"
+               th:if="${l.organization_id != null and myRequest == null and l.listing_status == 'active' and !l.is_expired and !restricted}"
+               title="Messages to organizations start with a request">💬 Message <span th:text="${l.posted_by}">owner</span></a>
             <a class="cu-report-link" th:href="@{/community/report(type='listing', id=${l.listing_id})}">⚑ Report this listing</a>
           </div>
         </th:block>

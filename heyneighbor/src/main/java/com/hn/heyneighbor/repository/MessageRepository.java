@@ -32,10 +32,10 @@ public class MessageRepository {
 
     /** Messages from others sent after this user last read the conversation (c), for one user id parameter twice. */
     private static final String UNREAD_COUNT = """
-            (SELECT count(*) FROM jsonb_array_elements(COALESCE(c.messages, '[]'::jsonb)) m
+            (SELECT count(*) FROM jsonb_array_elements(COALESCE(c.messages, '[]'::jsonb)) AS um(m)
               WHERE (m ->> 'sender_user_id')::int <> ?
                 AND (m ->> 'sent_at')::timestamptz > COALESCE(
-                    (SELECT (s ->> 'last_read_at')::timestamptz FROM jsonb_array_elements(c.participant_status) s
+                    (SELECT (s ->> 'last_read_at')::timestamptz FROM jsonb_array_elements(c.participant_status) AS us(s)
                       WHERE (s ->> 'user_id')::int = ? LIMIT 1), '-infinity'::timestamptz))""";
 
     /** Every conversation this user is part of, newest activity first, with the other person and the last message. */
@@ -166,7 +166,7 @@ public class MessageRepository {
                         SELECT jsonb_agg(CASE WHEN (s ->> 'user_id')::int = ?
                                               THEN jsonb_set(jsonb_set(s, '{last_read_at}', to_jsonb(now())), '{archived}', 'false'::jsonb)
                                               ELSE jsonb_set(s, '{archived}', 'false'::jsonb) END)
-                        FROM jsonb_array_elements(c.participant_status) s)
+                        FROM jsonb_array_elements(c.participant_status) AS us(s))
                 WHERE c.conversation_id = ? AND c.is_locked = false AND """ + IS_PARTICIPANT + """
                 RETURNING jsonb_array_length(c.messages)
                 """, Integer.class, senderId, text, senderId, conversationId, senderId);
@@ -180,7 +180,7 @@ public class MessageRepository {
                 SET participant_status = (
                     SELECT jsonb_agg(CASE WHEN (s ->> 'user_id')::int = ?
                                           THEN jsonb_set(s, '{last_read_at}', to_jsonb(now())) ELSE s END)
-                    FROM jsonb_array_elements(c.participant_status) s)
+                    FROM jsonb_array_elements(c.participant_status) AS us(s))
                 WHERE c.conversation_id = ? AND """ + IS_PARTICIPANT, userId, conversationId, userId);
     }
 
@@ -206,7 +206,7 @@ public class MessageRepository {
                 SELECT (m ->> 'number')::int AS number, (m ->> 'sender_user_id')::int AS sender_id,
                        u.display_name AS sender_name, m ->> 'text' AS text
                 FROM conversation c
-                CROSS JOIN LATERAL jsonb_array_elements(COALESCE(c.messages, '[]'::jsonb)) m
+                CROSS JOIN LATERAL jsonb_array_elements(COALESCE(c.messages, '[]'::jsonb)) AS um(m)
                 LEFT JOIN user_account u ON u.user_id = (m ->> 'sender_user_id')::int
                 WHERE c.conversation_id = ? AND (m ->> 'number')::int = ? AND """ + IS_PARTICIPANT,
                 conversationId, number, userId);

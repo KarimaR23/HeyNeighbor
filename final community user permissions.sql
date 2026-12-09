@@ -5,6 +5,16 @@
 -- Safe to run more than once.
 -- ============================================================
 
+-- 0. Columns the Requests & Exchanges page uses ------------------------------------------
+-- Adds them only if your database doesn't have them yet (nothing changes if it already does).
+ALTER TABLE request  ADD COLUMN IF NOT EXISTS offered_description   TEXT;
+ALTER TABLE request  ADD COLUMN IF NOT EXISTS decline_reason        TEXT;
+ALTER TABLE request  ADD COLUMN IF NOT EXISTS responded_by_user_id  INTEGER REFERENCES user_account(user_id);
+ALTER TABLE exchange ADD COLUMN IF NOT EXISTS fulfillment_method_id INTEGER REFERENCES fulfillment_method(method_id);
+ALTER TABLE exchange ADD COLUMN IF NOT EXISTS completed_by_user_id  INTEGER REFERENCES user_account(user_id);
+ALTER TABLE exchange ADD COLUMN IF NOT EXISTS cancelled_at          TIMESTAMPTZ;
+ALTER TABLE exchange ADD COLUMN IF NOT EXISTS cancel_reason         TEXT;
+
 -- 1. Permissions ------------------------------------------------------------------------
 INSERT INTO permission (permission_code, permission_area, is_admin_only, description) VALUES
     ('listing.browse',       'listings',      false, 'Browse and search listings'),
@@ -27,7 +37,7 @@ WHERE r.role_name = 'community_user'
                             'report.create')
 ON CONFLICT DO NOTHING;
 
--- 2. Check: should list all 9 codes ------------------------------------------------------
+-- 2. Check: should list all 9 codes (the 10th result tab in Neon) ------------------------------------------------------
 SELECT p.permission_code
 FROM role_permission rp
 JOIN role r       ON r.role_id = rp.role_id
