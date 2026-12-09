@@ -42,7 +42,7 @@ public class CommunityExchangeController {
         List<Map<String, Object>> received = exchanges.incomingRequests(user.userId());
         List<Map<String, Object>> sent = exchanges.outgoingRequests(user.userId());
         List<Map<String, Object>> deals = exchanges.exchangesFor(user.userId());
-        String shown = List.of("received", "sent", "exchanges").contains(tab) ? tab
+        String shown = tab != null && List.of("received", "sent", "exchanges").contains(tab) ? tab
                 : (received.stream().anyMatch(r -> "pending".equals(r.get("request_status"))) ? "received" : "exchanges");
 
         model.addAttribute("pageTitle", "Requests & Exchanges");
