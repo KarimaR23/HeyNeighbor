@@ -151,8 +151,10 @@
         <input type="file"
                id="listingImage"
                name="listingImage"
-               accept="image/jpeg,image/png,image/webp">
-        <small>JPG, PNG, or WebP. Maximum 5 MB.</small>
+               accept="image/jpeg,image/png,image/webp"
+               data-crop="4:3" data-crop-preview="#listingImagePreview">
+        <small>JPG, PNG, or WebP. Maximum 5 MB. You can move, zoom and crop it after choosing.</small>
+        <div id="listingImagePreview" class="ic-previews" aria-live="polite"></div>
       </div>
 
       <div style="display: flex; align-items: center; gap: 12px;">
@@ -179,5 +181,6 @@
   <p>Hey Neighbor.</p>
 </footer>
 
+<script src="/js/image-crop.js" th:src="@{/js/image-crop.js}" defer></script>
 </body>
 </html>

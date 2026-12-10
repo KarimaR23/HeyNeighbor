@@ -103,9 +103,10 @@
             <p class="muted">Current photos. Choosing new photos replaces them.</p>
           </div>
           <label class="pl-drop">
-            <input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp">
+            <input type="file" name="photos" multiple accept="image/jpeg,image/png,image/webp"
+                   data-crop="4:3" th:attr="data-crop-max=${maxPhotos}" data-crop-preview=".pl-previews">
             <span class="pl-drop-icon">📷</span>
-            <span><strong>Choose photos</strong> — up to <span th:text="${maxPhotos}">4</span>, JPG, PNG or WebP, 5 MB each</span>
+            <span><strong>Choose photos</strong> (you can move, zoom and crop each one) — up to <span th:text="${maxPhotos}">4</span>, JPG, PNG or WebP, 5 MB each</span>
           </label>
           <div class="pl-previews" aria-live="polite"></div>
         </section>
@@ -158,22 +159,6 @@
 
 <footer><p>Hey Neighbor.</p></footer>
 
-<script>
-  // small photo previews before posting (the server still checks every file)
-  (function () {
-    var input = document.querySelector('.pl-drop input[type=file]');
-    var box = document.querySelector('.pl-previews');
-    if (!input || !box || !window.URL) return;
-    input.addEventListener('change', function () {
-      box.textContent = '';
-      Array.prototype.slice.call(input.files, 0, 4).forEach(function (file) {
-        var img = document.createElement('img');
-        img.alt = '';
-        img.src = URL.createObjectURL(file);
-        box.appendChild(img);
-      });
-    });
-  })();
-</script>
+<script src="/js/image-crop.js" th:src="@{/js/image-crop.js}" defer></script>
 </body>
 </html>
