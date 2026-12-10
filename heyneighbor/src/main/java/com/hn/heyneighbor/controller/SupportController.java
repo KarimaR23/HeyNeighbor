@@ -1,4 +1,4 @@
-package com.hn.heyneighbor.controller;
+ package com.hn.heyneighbor.controller;
 
 import com.hn.heyneighbor.repository.SupportRepository;
 import org.springframework.stereotype.Controller;
@@ -143,9 +143,9 @@ public class SupportController {
 
         model.addAttribute(
                 "rows",
-                support.searchSupportRequestsByType(
+                support.searchSupportRequests(
                         search,
-                        "account_problem"
+                        "open"
                 )
         );
 
@@ -285,6 +285,7 @@ public class SupportController {
     public String updateStatus(
             @RequestParam int supportRequestId,
             @RequestParam String status,
+            @RequestParam String priority,
             @RequestParam(required = false) String resolutionSummary,
             @RequestParam(required = false) String recommendedResolution,
             @RequestParam(required = false) Integer escalatedToRoleId,
@@ -293,12 +294,12 @@ public class SupportController {
         support.updateRequest(
                 supportRequestId,
                 status,
+                priority,
                 resolutionSummary,
                 recommendedResolution,
                 escalatedToRoleId,
                 escalationReason
         );
-
         return "redirect:/support/requests";
     }
 }

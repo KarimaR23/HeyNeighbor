@@ -13,12 +13,13 @@
 
     <div style="margin-bottom:24px;">
 
-        <h1 style="margin-bottom:6px;">
-            🤝 Community Support Requests
+        <h1 style="margin-bottom:6px;"
+            th:text="${pageTitle}">
+            Support Requests
         </h1>
 
         <p style="color:#666;">
-            Helping neighbors solve exchange and community issues.
+            View and manage support requests assigned to the Support Coordinator.
         </p>
 
     </div>
@@ -120,20 +121,27 @@
                     Request Subject
                 </h3>
 
-            </div>
+                <p style="
+        margin-top:10px;
+        color:#555;
+        line-height:1.5;"
+                   th:text="${r.description}">
+                    Request Description
+                </p>
 
+            </div>
             <div style="
                  display:flex;
                  gap:10px;
                  flex-wrap:wrap;
                  margin-bottom:15px;">
 
-                <span style="
-                      background:#dbeafe;
-                      padding:6px 12px;
-                      border-radius:999px;"
-                      th:text="'🏷️ ' + ${r.request_type}">
-                </span>
+              <span style="
+      background:#dbeafe;
+      padding:6px 12px;
+      border-radius:999px;"
+                    th:text="'🏷️ ' + ${r.request_type}">
+</span>
 
                 <span style="
                       background:#fef3c7;
@@ -174,6 +182,28 @@
                     <strong>💬 Resolution Summary</strong>
                 </label>
 
+                <div th:if="${r.resolution_summary != null and !#strings.isEmpty(r.resolution_summary)}"
+                     style="
+     background:#f8fafc;
+     border:1px solid #d1d5db;
+     padding:12px;
+     margin-bottom:12px;
+     border-radius:10px;">
+
+                    <strong>Current Resolution:</strong>
+
+                    <p th:text="${r.resolution_summary}"
+                       style="margin-top:8px;">
+                    </p>
+
+                </div>
+
+
+
+
+
+
+
                 <textarea
                         name="resolutionSummary"
                         rows="4"
@@ -187,7 +217,7 @@
         border:1px solid #d1d5db;
         resize:vertical;"></textarea>
 
-                <div th:if="${r.request_type == 'dispute'}">
+                <div th:if="${r.request_type == 'dispute' || pageTitle == '🔐 Account Assistance'}">
 
                     <label>
                         <strong>⚖️ Recommended Resolution</strong>
@@ -260,6 +290,29 @@
      align-items:center;">
 
                     <select
+                            name="priority"
+                            style="
+padding:10px;
+border-radius:8px;
+border:1px solid #d1d5db;">
+
+                        <option value="high">🔥 High</option>
+
+                        <option value="low">🟢 Low</option>
+
+                    </select>
+
+
+
+
+
+
+
+
+
+
+
+                    <select
                             name="status"
                             style="
             padding:10px;
@@ -314,9 +367,15 @@
          border-radius:12px;
          background:#f8fafc;">
 
-        <h3>🎉 Nothing to review right now!</h3>
+        <h3>🔐 Account & Application Assistance</h3>
 
-        <p>No support requests found.</p>
+        <p>
+            Support Coordinators assist users experiencing account access
+            issues, application problems, and other support-related concerns.
+            Issues may be reviewed, documented, prioritized, resolved, or
+            escalated to an Administrator when account-security changes are
+            required.
+        </p>
 
     </div>
 

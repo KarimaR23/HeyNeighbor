@@ -26,6 +26,7 @@ public class SupportRepository {
                     SELECT
                         support_request_id,
                         subject,
+                        description,
                         request_type,
                         status,
                         priority,
@@ -45,6 +46,7 @@ public class SupportRepository {
                 SELECT
                     support_request_id,
                     subject,
+                    description,
                     request_type,
                     status,
                     priority,
@@ -76,6 +78,7 @@ public class SupportRepository {
                     SELECT
                         support_request_id,
                         subject,
+                        description,
                         request_type,
                         status,
                         priority,
@@ -95,6 +98,7 @@ public class SupportRepository {
                 SELECT
                     support_request_id,
                     subject,
+                    description,
                     request_type,
                     status,
                     priority,
@@ -118,6 +122,7 @@ public class SupportRepository {
     public void updateRequest(
             int supportRequestId,
             String status,
+            String priority,
             String resolutionSummary,
             String recommendedResolution,
             Integer escalatedToRoleId,
@@ -128,6 +133,7 @@ public class SupportRepository {
                 UPDATE support_request
                 SET
                     status = ?,
+                    priority = ?,
                     resolution_summary = ?,
                     recommended_resolution = ?,
                     escalated_to_role_id = ?,
@@ -136,6 +142,7 @@ public class SupportRepository {
                 WHERE support_request_id = ?
                 """,
                 status,
+                priority,
                 resolutionSummary,
                 recommendedResolution,
                 escalatedToRoleId,
