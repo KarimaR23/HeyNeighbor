@@ -1,0 +1,86 @@
+-- ============================================================
+-- HeyNeighbor - Sprint Cycle VI: remaining Moderator and Administrator use cases
+-- ============================================================
+
+-- 1. PERMISSIONS ----------------------------------------------
+INSERT INTO permission (permission_code, permission_area, is_admin_only, description) VALUES
+    ('message.remove',   'moderation',     false, 'Remove a reported message from a conversation'),
+    ('user.warn',        'moderation',     false, 'Send a formal warning to a user'),
+    ('report.escalate',  'moderation',     false, 'Escalate a report to a Support Coordinator or an Administrator'),
+    ('content.manage',   'administration', true,  'Search listings, profiles and reviews and take administrative action'),
+    ('activity.view',    'administration', true,  'Monitor overall system activity'),
+    ('staff.manage',     'administration', true,  'Create and manage Moderator, Support Coordinator and other staff accounts')
+ON CONFLICT (permission_code) DO NOTHING;
+
+INSERT INTO role_permission (role_id, permission_id)
+SELECT r.role_id, p.permission_id
+FROM (VALUES
+    ('moderator',     'message.remove'),
+    ('moderator',     'user.warn'),
+    ('moderator',     'report.escalate'),
+    ('administrator', 'content.manage'),
+    ('administrator', 'activity.view'),
+    ('administrator', 'staff.manage'),
+    ('administrator', 'review.remove'),
+    ('administrator', 'message.remove')
+) AS g(role_name, permission_code)
+JOIN role r       ON r.role_name = g.role_name
+JOIN permission p ON p.permission_code = g.permission_code
+ON CONFLICT (role_id, permission_id) DO NOTHING;
+
+
+-- 2. SYSTEM SETTINGS ------------------------------------------
+INSERT INTO system_setting (setting_key, setting_value, value_type, description) VALUES
+    ('search.max_radius_miles',            '50',     'integer', 'Largest search radius, in miles, a member may choose'),
+    ('search.default_radius_miles',        '10',     'integer', 'Search radius used when a member has not chosen one'),
+    ('listing.max_photos',                 '5',      'integer', 'Most photos allowed on one listing'),
+    ('listing.default_expiry_days',        '30',     'integer', 'Days before a new listing expires'),
+    ('listing.default_status',             'active', 'string',  'Status given to a newly posted listing (active, inactive or hidden)'),
+    ('account.min_password_length',        '8',      'integer', 'Shortest password accepted at sign-up and for new staff accounts'),
+    ('account.require_email_verification', 'false',  'boolean', 'Whether a member must verify an email address before signing in'),
+    ('moderation.max_restriction_days',    '90',     'integer', 'Longest temporary restriction a Moderator may apply')
+ON CONFLICT (setting_key) DO NOTHING;
+
+
+-- 3. SAMPLE DATA FOR THE MODERATOR SCREENS ---------------------
+-- 3a. A reported review: Tom reports the review Aaliyah wrote about him
+INSERT INTO report
+    (reporter_user_id, report_type, reported_review_id, routed_to_role_id,
+     reason, description, report_status, created_at)
+SELECT (SELECT user_id FROM user_account WHERE email = 'tom.nguyen@outlook.com'),
+       'review', rv.review_id, (SELECT role_id FROM role WHERE role_name = 'moderator'),
+       'inappropriate', 'This review is unfair. I told her I would be late and she still marked me down.',
+       'open', now() - interval '8 hours'
+FROM review rv
+WHERE rv.comment LIKE 'Friendly and polite. Arrived about 30 minutes late%'
+  AND NOT EXISTS (SELECT 1 FROM report x WHERE x.report_type = 'review' AND x.reported_review_id = rv.review_id);
+
+-- 3b. A second reported message (Tom's reply in the banana bread conversation)
+INSERT INTO report
+    (reporter_user_id, report_type, reported_conversation_id, reported_message_number, routed_to_role_id,
+     reason, description, report_status, created_at)
+SELECT (SELECT user_id FROM user_account WHERE email = 'aaliyah.brooks@gmail.com'),
+       'message', c.conversation_id, 2, (SELECT role_id FROM role WHERE role_name = 'moderator'),
+       'harassment', 'He keeps messaging me after the exchange is finished.',
+       'open', now() - interval '5 hours'
+FROM conversation c
+WHERE c.conversation_type = 'exchange'
+  AND NOT EXISTS (SELECT 1 FROM report x
+                  WHERE x.report_type = 'message' AND x.reported_conversation_id = c.conversation_id
+                    AND x.reported_message_number = 2);
+
+-- 3c. Two reports about the same user, one already resolved (shows "previous reports")
+INSERT INTO report
+    (reporter_user_id, report_type, reported_user_id, routed_to_role_id,
+     reason, description, report_status, created_at, resolved_at)
+SELECT (SELECT user_id FROM user_account WHERE email = v.reporter),
+       'user', (SELECT user_id FROM user_account WHERE email = 'tom.nguyen@outlook.com'),
+       (SELECT role_id FROM role WHERE role_name = 'moderator'),
+       v.reason, v.descr, v.status, now() - v.age,
+       CASE WHEN v.status = 'dismissed' THEN now() - v.age + interval '1 day' END
+FROM (VALUES
+    ('aaliyah.brooks@gmail.com', 'spam',  'Posts the same bike repair offer in several places.', 'dismissed', interval '20 days'),
+    ('rosa.mendez@yahoo.com',    'fraud', 'Asked me to send money before he would fix my bike.', 'open',      interval '4 hours')
+) AS v(reporter, reason, descr, status, age)
+WHERE NOT EXISTS (SELECT 1 FROM report x
+                  WHERE x.report_type = 'user' AND x.description = v.descr);
