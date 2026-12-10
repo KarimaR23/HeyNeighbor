@@ -55,9 +55,9 @@ public class NavService {
                     new NavItem("Reported Users", "/moderator/queue/user", true, "👤", "Review a person's conduct, warn, restrict or escalate"),
                     new NavItem("Reported Reviews", "/moderator/queue/review", true, "⭐", "Moderate reported ratings and comments"),
                     new NavItem("Reported Messages", "/moderator/queue/message", true, "💬", "Review messages reported by users"),
-                    new NavItem("Moderation Cases", "#", false, "📁", "Create, update and close moderation cases"),
-                    new NavItem("Warnings and Restrictions", "/moderator/queue/user", true, "⛔", "Warn or temporarily restrict users"),
-                    new NavItem("Escalations", "#", false, "⬆️", "Send issues to a coordinator or administrator")
+                    new NavItem("Moderation Cases", "/moderator/cases", true, "📁", "Every case, who handled it and the outcome"),
+                    new NavItem("Warnings and Restrictions", "/moderator/cases?view=sanctions", true, "⛔", "Warnings given and restrictions in force"),
+                    new NavItem("Escalations", "/moderator/cases?view=escalated", true, "⬆️", "Cases sent to a coordinator or administrator")
             ),
             "support_coordinator", List.of(
                     new NavItem(
