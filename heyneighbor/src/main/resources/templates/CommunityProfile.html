@@ -14,13 +14,19 @@
     <section class="pf-head">
       <th:block th:replace="~{CommunityFragments :: avatar(${p.avatar_image}, ${p.org_name != null ? p.org_name : p.display_name}, 'xl')}"></th:block>
       <h1 th:text="${p.org_name != null ? p.org_name : p.display_name}">Old McDonald</h1>
-      <p class="pf-sub" th:if="${p.org_name != null}">Community Partner · managed by <span th:text="${p.display_name}">x</span></p>
+      <p class="pf-sub" th:if="${p.org_name != null}">
+        <span class="badge-inline">Community Partner</span>
+        <span th:text="${p.org_type == 'food_pantry' ? 'Food pantry' : (p.org_type == 'community_org' ? 'Community organization' : #strings.capitalize(p.org_type))}">Nonprofit</span>
+        <span th:if="${p.display_name != p.org_name}" th:text="${'· managed by ' + p.display_name}">· managed by x</span>
+      </p>
       <p class="pf-rating">
         <span th:replace="~{CommunityFragments :: stars(${p.rating})}"></span>
         <span th:if="${p.review_count > 0}" th:text="${p.rating + ' · ' + p.review_count + ' review' + (p.review_count == 1 ? '' : 's')}">4.5 · 3 reviews</span>
         <span th:if="${p.review_count == 0}">No reviews yet</span>
         · Joined <span th:text="${#dates.format(p.created_at, 'MMM yyyy')}">Aug 2026</span>
-        <span th:if="${p.city != null}" th:text="${' · ' + p.city + (p.state != null ? ', ' + p.state : '')}"> · Atlanta</span>
+        <th:block th:with="city=${p.org_city != null ? p.org_city : p.city}, st=${p.org_city != null ? p.org_state : p.state}">
+          <span th:if="${city != null}" th:text="${' · ' + city + (st != null ? ', ' + st : '')}"> · Atlanta</span>
+        </th:block>
       </p>
       <div class="pf-buttons">
         <a class="cu-apply" th:if="${mine}" th:href="@{/community/profile/edit}">Edit profile</a>
@@ -37,8 +43,30 @@
 
     <section class="cu-section">
       <h2 class="pf-h2">About</h2>
-      <p class="pf-bio" th:if="${p.bio != null}" th:text="${p.bio}">I've had a farm for as long as I can remember.</p>
-      <p class="muted" th:if="${p.bio == null}" th:text="${mine} ? 'Add a short bio so neighbors know who they are trading with.' : 'No bio yet.'">No bio yet.</p>
+      <th:block th:with="about=${p.org_description != null ? p.org_description : p.bio}">
+        <p class="pf-bio" th:if="${about != null}" th:text="${about}">I've had a farm for as long as I can remember.</p>
+        <p class="muted" th:if="${about == null}" th:text="${mine} ? 'Add a short bio so neighbors know who they are trading with.' : 'No description yet.'">No bio yet.</p>
+      </th:block>
+
+      <!-- Community Partners: what they told the app on their Organization Profile -->
+      <div class="pf-org" th:if="${p.org_name != null}">
+        <div class="pf-org-item" th:if="${p.services_offered != null}">
+          <h3>Services</h3><p th:text="${p.services_offered}">Food assistance</p></div>
+        <div class="pf-org-item" th:if="${p.operating_hours != null}">
+          <h3>Hours</h3><p th:text="${p.operating_hours}">Mon-Fri 9-5</p></div>
+        <div class="pf-org-item" th:if="${p.street_address != null}">
+          <h3>Address</h3>
+          <p><span th:text="${p.street_address}">100 Main St</span><br>
+             <span th:text="${p.org_city + ', ' + p.org_state + ' ' + p.org_postal_code}">Atlanta, GA 30303</span></p></div>
+        <div class="pf-org-item" th:if="${p.contact_phone != null or p.contact_email != null or p.website_url != null}">
+          <h3>Contact</h3>
+          <p>
+            <a th:if="${p.contact_phone != null}" th:href="${'tel:' + p.contact_phone}" th:text="${p.contact_phone}">404-555-0142</a><br th:if="${p.contact_phone != null}">
+            <a th:if="${p.contact_email != null}" th:href="${'mailto:' + p.contact_email}" th:text="${p.contact_email}">x@y.org</a><br th:if="${p.contact_email != null}">
+            <a th:if="${p.website_url != null and (#strings.startsWith(p.website_url, 'https://') or #strings.startsWith(p.website_url, 'http://'))}"
+               th:href="${p.website_url}" target="_blank" rel="noopener noreferrer nofollow" th:text="${#strings.replace(#strings.replace(p.website_url, 'https://', ''), 'http://', '')}">site.org</a>
+          </p></div>
+      </div>
       <h2 class="pf-h2" th:if="${!#lists.isEmpty(offering)}">Services/Goods Offering</h2>
       <div class="pf-tags" th:if="${!#lists.isEmpty(offering)}">
         <span class="ld-tag" th:each="o : ${offering}" th:text="${o}">Food</span>

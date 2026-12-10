@@ -1,197 +1,80 @@
 <!DOCTYPE html>
+<!--suppress ALL -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Report a Problem</title></head>
+<body class="cu">
+<th:block th:replace="~{PartnerFragments :: top}"></th:block>
 
-<head th:replace="~{Fragments :: head(${pageTitle})}"></head>
+<div class="cu-shell">
+  <aside th:replace="~{PartnerFragments :: side}"></aside>
 
-<body>
+  <main class="cu-main">
+    <div class="pl-wrap rp-wrap">
+      <h1>Report a problem</h1>
+      <p class="pl-lead">Reports about a person go to a Community Moderator. Problems during an exchange go to a Support Coordinator.</p>
 
-<style>
-    .report-section {
-        background: #ffffff;
-        border: 1px solid #e0e4eb;
-        border-radius: 10px;
-        padding: 24px;
-        margin: 24px 0;
-    }
+      <th:block th:replace="~{PartnerFragments :: flash}"></th:block>
 
-    .report-section h2 {
-        margin-top: 0;
-    }
+      <!-- a person -->
+      <form class="pl-form" th:action="@{/partner/reports}" method="post">
+        <input type="hidden" name="reportType" value="user">
+        <section class="pl-card">
+          <h2>Report a person</h2>
+          <p class="muted">Sent to a Community Moderator.</p>
+          <p class="cu-empty" th:if="${#lists.isEmpty(reportableUsers)}">No one is available to report yet. People appear here after they request one of your listings.</p>
+          <th:block th:unless="${#lists.isEmpty(reportableUsers)}">
+            <label class="pl-field"><span>Who? <em>*</em></span>
+              <select name="reportedUserId" required>
+                <option value="">Choose a person</option>
+                <option th:each="user : ${reportableUsers}" th:value="${user.user_id}" th:text="${user.display_name}">Tom Nguyen</option>
+              </select></label>
+            <h3 class="pl-sub">What's wrong? <em>*</em></h3>
+            <div class="rp-reasons">
+              <label class="pl-choice" th:each="r, st : ${#strings.arraySplit('harassment,fraud,unsafe,inappropriate,spam,no_show,other', ',')}">
+                <input type="radio" name="reason" th:value="${r}" th:required="${st.first}">
+                <span class="pl-choice-box"><strong th:text="${r == 'harassment' ? 'Harassment' : r == 'fraud' ? 'Fraudulent request' : r == 'unsafe' ? 'Unsafe behavior'
+                    : r == 'inappropriate' ? 'Inappropriate' : r == 'spam' ? 'Spam' : r == 'no_show' ? 'Didn''t show up' : 'Something else'}">Spam</strong></span>
+              </label>
+            </div>
+            <label class="pl-field"><span>Tell us what happened <em>*</em></span>
+              <textarea name="description" rows="4" maxlength="2000" required placeholder="Describe the problem…"></textarea></label>
+            <div class="pl-actions"><button type="submit" class="cu-apply pl-submit">Send report</button></div>
+          </th:block>
+        </section>
+      </form>
 
-    .report-section label {
-        display: block;
-        font-weight: 600;
-        margin: 16px 0 8px;
-    }
+      <!-- an exchange -->
+      <form class="pl-form" th:action="@{/partner/reports}" method="post">
+        <input type="hidden" name="reportType" value="exchange">
+        <section class="pl-card">
+          <h2>Report a problem with an exchange</h2>
+          <p class="muted">Sent to a Support Coordinator.</p>
+          <p class="cu-empty" th:if="${#lists.isEmpty(reportableExchanges)}">No exchanges yet. They appear here after you approve a request.</p>
+          <th:block th:unless="${#lists.isEmpty(reportableExchanges)}">
+            <label class="pl-field"><span>Which exchange? <em>*</em></span>
+              <select name="exchangeId" required>
+                <option value="">Choose an exchange</option>
+                <option th:each="exchange : ${reportableExchanges}" th:value="${exchange.exchange_id}"
+                        th:text="${exchange.title + ' · ' + exchange.recipient + ' (' + exchange.exchange_status + ')'}">Winter coats · Tom</option>
+              </select></label>
+            <h3 class="pl-sub">What's wrong? <em>*</em></h3>
+            <div class="rp-reasons">
+              <label class="pl-choice" th:each="r, st : ${#strings.arraySplit('no_show,unsafe,fraud,harassment,inappropriate,spam,other', ',')}">
+                <input type="radio" name="reason" th:value="${r}" th:required="${st.first}">
+                <span class="pl-choice-box"><strong th:text="${r == 'harassment' ? 'Harassment' : r == 'fraud' ? 'Fraud' : r == 'unsafe' ? 'Unsafe exchange'
+                    : r == 'inappropriate' ? 'Inappropriate' : r == 'spam' ? 'Spam' : r == 'no_show' ? 'Didn''t show up' : 'Something else'}">Spam</strong></span>
+              </label>
+            </div>
+            <label class="pl-field"><span>Tell us what happened <em>*</em></span>
+              <textarea name="description" rows="4" maxlength="2000" required placeholder="Describe the exchange problem…"></textarea></label>
+            <div class="pl-actions"><button type="submit" class="cu-apply pl-submit">Send report</button></div>
+          </th:block>
+        </section>
+      </form>
+    </div>
+  </main>
+</div>
 
-    .report-section select,
-    .report-section textarea {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        box-sizing: border-box;
-        font: inherit;
-    }
-
-    .report-section textarea {
-        min-height: 100px;
-        resize: vertical;
-    }
-
-    .report-button {
-        background: #1e40af;
-        color: white;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 6px;
-        margin-top: 20px;
-        cursor: pointer;
-        font-weight: 600;
-    }
-</style>
-
-<header th:replace="~{Fragments :: header}"></header>
-
-<main class="container">
-
-    <h1>Report a Problem</h1>
-
-    <p>Report inappropriate user behavior, fraudulent requests,
-        unsafe exchanges, or other problems requiring assistance.</p>
-
-    <p th:if="${success}"
-       th:text="${success}"
-       style="color: #166534;"></p>
-
-    <p th:if="${error}"
-       th:text="${error}"
-       style="color: #b91c1c;"></p>
-
-    <!-- User reporting form -->
-    <section class="report-section">
-
-        <h2>Report a User</h2>
-
-        <p>Submit a report about a Community User to a Moderator.</p>
-
-        <p th:if="${#lists.isEmpty(reportableUsers)}">
-            No users are currently available to report.
-        </p>
-
-        <form th:unless="${#lists.isEmpty(reportableUsers)}"
-              th:action="@{/partner/reports}"
-              method="post">
-
-            <input type="hidden" name="reportType" value="user">
-
-            <label for="reportedUserId">Select User</label>
-
-            <select id="reportedUserId"
-                    name="reportedUserId" required>
-
-                <option value="">Select a user</option>
-
-                <option th:each="user : ${reportableUsers}"
-                        th:value="${user.user_id}"
-                        th:text="${user.display_name}">
-                </option>
-
-            </select>
-
-            <label for="userReason">Reason</label>
-
-            <select id="userReason" name="reason" required>
-                <option value="">Select a reason</option>
-                <option value="harassment">Harassment</option>
-                <option value="fraud">Fraudulent Request</option>
-                <option value="unsafe">Unsafe Behavior</option>
-                <option value="inappropriate">Inappropriate Behavior</option>
-                <option value="spam">Spam</option>
-                <option value="no_show">No Show</option>
-                <option value="other">Other</option>
-            </select>
-
-            <label for="userDescription">Description</label>
-
-            <textarea id="userDescription"
-                      name="description"
-                      maxlength="2000"
-                      placeholder="Describe the problem..."
-                      required></textarea>
-
-            <button type="submit" class="report-button">
-                Submit User Report
-            </button>
-
-        </form>
-
-    </section>
-
-    <!-- Exchange reporting form -->
-    <section class="report-section">
-
-        <h2>Report an Exchange Problem</h2>
-
-        <p>Submit an exchange problem to a Support Coordinator.</p>
-
-        <p th:if="${#lists.isEmpty(reportableExchanges)}">
-            No exchanges are currently available to report.
-        </p>
-
-        <form th:unless="${#lists.isEmpty(reportableExchanges)}"
-              th:action="@{/partner/reports}"
-              method="post">
-
-            <input type="hidden" name="reportType" value="exchange">
-
-            <label for="exchangeId">Select Exchange</label>
-
-            <select id="exchangeId" name="exchangeId" required>
-
-                <option value="">Select an exchange</option>
-
-                <option th:each="exchange : ${reportableExchanges}"
-                        th:value="${exchange.exchange_id}"
-                        th:text="${exchange.title + ' - ' +
-                        exchange.recipient + ' (#' +
-                        exchange.exchange_id + ')'}">
-                </option>
-
-            </select>
-
-            <label for="exchangeReason">Reason</label>
-
-            <select id="exchangeReason" name="reason" required>
-                <option value="">Select a reason</option>
-                <option value="unsafe">Unsafe Exchange</option>
-                <option value="fraud">Fraud</option>
-                <option value="harassment">Harassment</option>
-                <option value="inappropriate">Inappropriate Behavior</option>
-                <option value="spam">Spam</option>
-                <option value="no_show">No Show</option>
-                <option value="other">Other</option>
-            </select>
-
-            <label for="exchangeDescription">Description</label>
-
-            <textarea id="exchangeDescription"
-                      name="description"
-                      maxlength="2000"
-                      placeholder="Describe the exchange problem..."
-                      required></textarea>
-
-            <button type="submit" class="report-button">
-                Submit Exchange Report
-            </button>
-
-        </form>
-
-    </section>
-
-</main>
-
-<footer>Hey Neighbor</footer>
-
+<footer><p>Hey Neighbor.</p></footer>
 </body>
 </html>

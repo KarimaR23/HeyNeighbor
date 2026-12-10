@@ -1,186 +1,134 @@
-
 <!DOCTYPE html>
+<!--suppress ALL -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Create Organization Listing</title></head>
+<body class="cu">
+<th:block th:replace="~{PartnerFragments :: top}"></th:block>
 
-<head th:replace="~{Fragments :: head(${pageTitle})}">
-  <title>Create Organization Listing</title>
-</head>
+<div class="cu-shell">
+  <aside th:replace="~{PartnerFragments :: side}"></aside>
 
-<body>
+  <main class="cu-main">
+    <div class="pl-wrap">
+      <a class="cu-back" th:href="@{/partner/listings}">← Back to Our Listings</a>
+      <h1>Create a listing</h1>
+      <p class="pl-lead">
+        Share resources and services with your community<span th:if="${organization != null}"
+          th:text="${' as ' + organization.org_name}"> as Helping Hands</span>.
+      </p>
 
-<th:block th:replace="~{Fragments :: header}"></th:block>
+      <th:block th:replace="~{PartnerFragments :: flash}"></th:block>
 
-<main class="container">
+      <p class="cu-empty" th:if="${organization == null}">Your organization must be approved before you can publish listings.</p>
 
-  <h1>Create Organization Listing</h1>
+      <form class="pl-form" method="post" th:if="${organization != null}"
+            th:action="@{/partner/listings/new}" enctype="multipart/form-data">
 
-  <p>Share resources and services with your community.</p>
+        <!-- 1. What and how -->
+        <section class="pl-card">
+          <h2>What are you offering?</h2>
+          <div class="pl-choices">
+            <label class="pl-choice">
+              <input type="radio" name="offeringKind" value="good" checked required>
+              <span class="pl-choice-box"><span class="pl-choice-icon">📦</span>
+                <strong>Goods</strong><small>Food, clothing, supplies, household items</small></span>
+            </label>
+            <label class="pl-choice">
+              <input type="radio" name="offeringKind" value="service">
+              <span class="pl-choice-box"><span class="pl-choice-icon">🛠️</span>
+                <strong>A service</strong><small>Tutoring, meals, assistance programs</small></span>
+            </label>
+          </div>
 
-  <div th:if="${error}"
-       th:text="${error}"
-       style="background-color: #ffe0e0; color: #a00000; padding: 15px; margin: 15px 0; border: 2px solid #a00000; border-radius: 8px;">
-  </div>
+          <h3 class="pl-sub">Free or trade?</h3>
+          <div class="pl-choices">
+            <label class="pl-choice">
+              <input type="radio" name="listingType" value="gift" checked required>
+              <span class="pl-choice-box"><span class="pl-choice-icon">🎁</span>
+                <strong>Free</strong><small>Given at no cost to the people you serve</small></span>
+            </label>
+            <label class="pl-choice">
+              <input type="radio" name="listingType" value="trade">
+              <span class="pl-choice-box"><span class="pl-choice-icon">🔁</span>
+                <strong>Trade</strong><small>Exchanged for something in return</small></span>
+            </label>
+          </div>
+        </section>
 
-  <div th:if="${success}" class="alert alert-success"
-       th:text="${success}">
-  </div>
+        <!-- 2. Details -->
+        <section class="pl-card">
+          <h2>Details</h2>
+          <label class="pl-field">
+            <span>Title <em>*</em></span>
+            <input type="text" name="title" maxlength="150" required placeholder="e.g. Winter coats for families">
+          </label>
+          <label class="pl-field">
+            <span>Description <em>*</em></span>
+            <textarea name="description" rows="5" required
+                      placeholder="What you are offering, its condition, and anything people should know."></textarea>
+          </label>
+          <label class="pl-field">
+            <span>Category <em>*</em></span>
+            <select name="categoryId" required>
+              <option value="">Choose a category</option>
+              <option th:each="c : ${categories}" th:value="${c.category_id}" th:text="${c.name}">Food</option>
+            </select>
+          </label>
+          <label class="pl-field pl-trade-only">
+            <span>What would you like in return? <em>*</em></span>
+            <input type="text" name="tradeWanted" placeholder="e.g. Volunteer hours, canned goods">
+          </label>
+          <label class="pl-field">
+            <span>Quantity available <small>(optional)</small></span>
+            <input type="number" name="quantityAvailable" min="1" placeholder="e.g. 25">
+          </label>
+        </section>
 
-  <div th:if="${organization == null}">
-    <p>
-      Your organization must be approved before
-      you can publish listings.
-    </p>
-  </div>
+        <!-- 3. Photo -->
+        <section class="pl-card">
+          <h2>Photo <small>(optional)</small></h2>
+          <label class="pl-drop">
+            <input type="file" id="listingImage" name="listingImage" accept="image/jpeg,image/png,image/webp"
+                   data-crop="4:3" data-crop-preview="#listingImagePreview">
+            <span class="pl-drop-icon">📷</span>
+            <span><strong>Choose a photo</strong> (you can move, zoom and crop it) — JPG, PNG or WebP, 5 MB</span>
+          </label>
+          <div id="listingImagePreview" class="ic-previews" aria-live="polite"></div>
+        </section>
 
-  <div th:if="${organization != null}">
+        <!-- 4. Getting it to people -->
+        <section class="pl-card">
+          <h2>Getting it to people</h2>
+          <div class="pl-choices pl-choices-3">
+            <label class="pl-choice" th:each="m, st : ${fulfillmentMethods}">
+              <input type="radio" name="fulfillmentMethodId" th:value="${m.method_id}" th:required="${st.first}">
+              <span class="pl-choice-box">
+                <span class="pl-choice-icon" th:text="${m.method_name == 'pickup'} ? '🚶' : (${m.method_name == 'drop-off'} ? '🚗' : '🤝')">🚶</span>
+                <strong th:text="${m.method_name == 'drop-off'} ? 'Drop-off' : (${m.method_name == 'both'} ? 'Either' : 'Pickup')">Pickup</strong>
+              </span>
+            </label>
+          </div>
+          <label class="pl-field">
+            <span>Pickup or drop-off details <small>(optional)</small></span>
+            <textarea name="pickupDropoffNotes" rows="2" placeholder="e.g. Pick up at the front desk, bring a photo ID"></textarea>
+          </label>
+          <label class="pl-field">
+            <span>When is it available? <small>(optional)</small></span>
+            <textarea name="availabilityNotes" rows="2" placeholder="e.g. Monday-Friday, 9 AM-5 PM"></textarea>
+          </label>
+          <p class="pl-location">📍 Shown to neighbors near your account's saved location.</p>
+        </section>
 
-    <h2 th:text="${organization.org_name}">
-      Organization Name
-    </h2>
+        <div class="pl-actions">
+          <a class="pl-cancel" th:href="@{/partner/listings}">Cancel</a>
+          <button class="cu-apply pl-submit" type="submit">Publish listing</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
 
-    <style>
-      /* Add space between the form fields */
-      .partner-listing-form {
-          display: flex;
-          flex-direction: column;
-          gap: 18px;
-      }
-
-      /* Keep labels and dropdowns comfortably spaced */
-      .partner-listing-form select {
-          margin: 6px 0;
-      }
-    </style>
-
-    <form class="partner-listing-form" method="post"
-          th:action="@{/partner/listings/new}"
-          enctype="multipart/form-data">
-
-      <div>
-        <label for="title">Listing Title</label>
-        <input type="text" id="title" name="title"
-               maxlength="150" required>
-      </div>
-
-      <div>
-        <label for="description">Description</label>
-        <textarea id="description" name="description"
-                  rows="5" required></textarea>
-      </div>
-
-      <div>
-        <label for="categoryId">Category</label>
-        <select id="categoryId" name="categoryId" required>
-          <option value="">Select a category</option>
-          <option th:each="c : ${categories}"
-                  th:value="${c.category_id}"
-                  th:text="${c.name}">
-          </option>
-        </select>
-      </div>
-
-      <div>
-        <label for="listingType">Listing Type</label>
-        <select id="listingType" name="listingType" required>
-          <option value="gift">Gift (Free)</option>
-          <option value="trade">Trade</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="offeringKind">What are you offering?</label>
-        <select id="offeringKind" name="offeringKind" required>
-          <option value="good">Item</option>
-          <option value="service">Service</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="tradeWanted">
-          What would you like in return?
-        </label>
-        <input type="text" id="tradeWanted"
-               name="tradeWanted"
-               placeholder="Only required for trades">
-      </div>
-
-      <div>
-        <label for="fulfillmentMethodId">
-          Fulfillment Method
-        </label>
-        <select id="fulfillmentMethodId"
-                name="fulfillmentMethodId" required>
-          <option value="">Select a method</option>
-          <option th:each="method : ${fulfillmentMethods}"
-                  th:value="${method.method_id}"
-                  th:text="${method.method_name}">
-          </option>
-        </select>
-      </div>
-
-      <div>
-        <label for="quantityAvailable">
-          Quantity Available
-        </label>
-        <input type="number" id="quantityAvailable"
-               name="quantityAvailable" min="1">
-      </div>
-
-      <div>
-        <label for="availabilityNotes">
-          Availability
-        </label>
-        <textarea id="availabilityNotes"
-                  name="availabilityNotes"
-                  rows="3"
-                  placeholder="Example: Available Monday-Friday, 9 AM-5 PM"></textarea>
-      </div>
-
-      <div>
-        <label for="pickupDropoffNotes">
-          Pickup / Drop-off Details
-        </label>
-        <textarea id="pickupDropoffNotes"
-                  name="pickupDropoffNotes"
-                  rows="3"></textarea>
-      </div>
-
-
-      <div>
-        <label for="listingImage">Listing Picture (Optional)</label>
-        <input type="file"
-               id="listingImage"
-               name="listingImage"
-               accept="image/jpeg,image/png,image/webp"
-               data-crop="4:3" data-crop-preview="#listingImagePreview">
-        <small>JPG, PNG, or WebP. Maximum 5 MB. You can move, zoom and crop it after choosing.</small>
-        <div id="listingImagePreview" class="ic-previews" aria-live="polite"></div>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: 12px;">
-
-        <button type="submit" class="btn"
-                style="background-color: #2445a5; color: white; padding: 12px 20px; border-radius: 8px; cursor: pointer;">
-          Publish Listing
-        </button>
-
-        <a th:href="@{/partner/listings}"
-           style="text-decoration: none; color: #2445a5;">
-          Cancel
-        </a>
-
-      </div>
-
-    </form>
-
-  </div>
-
-</main>
-
-<footer>
-  <p>Hey Neighbor.</p>
-</footer>
-
+<footer><p>Hey Neighbor.</p></footer>
 <script src="/js/image-crop.js" th:src="@{/js/image-crop.js}" defer></script>
 </body>
 </html>

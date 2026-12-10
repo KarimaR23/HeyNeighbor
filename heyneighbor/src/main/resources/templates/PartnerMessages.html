@@ -1,275 +1,93 @@
 <!DOCTYPE html>
+<!--suppress ALL -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Messages</title></head>
+<body class="cu">
+<th:block th:replace="~{PartnerFragments :: top}"></th:block>
 
-<head th:replace="~{Fragments :: head(${pageTitle})}"></head>
+<div class="cu-shell">
+  <aside th:replace="~{PartnerFragments :: side}"></aside>
 
-<body>
+  <main class="cu-main">
+    <th:block th:replace="~{PartnerFragments :: flash}"></th:block>
 
-<style>
-    .message-section {
-        background: #ffffff;
-        border: 1px solid #e0e4eb;
-        border-radius: 10px;
-        padding: 24px;
-        margin: 24px 0;
-    }
-
-    .message-section h2 {
-        margin-top: 0;
-    }
-
-    .messaging-layout {
-        display: grid;
-        grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr);
-        gap: 24px;
-    }
-
-    .conversation-link {
-        display: block;
-        padding: 16px;
-        margin-bottom: 10px;
-        background: #f5f7fa;
-        border: 1px solid #e0e4eb;
-        border-radius: 8px;
-        color: #1e40af;
-        text-decoration: none;
-    }
-
-    .conversation-link:hover,
-    .conversation-link.selected {
-        background: #eef2ff;
-        border-color: #1e40af;
-    }
-
-    .conversation-link small {
-        display: block;
-        color: #64748b;
-        margin-top: 6px;
-    }
-
-    .message-history {
-        min-height: 250px;
-        max-height: 450px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        padding: 16px;
-        background: #f8fafc;
-        border-radius: 8px;
-        margin-bottom: 20px;
-    }
-
-    .message-bubble {
-        align-self: flex-start;
-        background: #e2e8f0;
-        padding: 12px 16px;
-        border-radius: 10px;
-        max-width: 75%;
-        overflow-wrap: anywhere;
-    }
-
-    .message-bubble.own-message {
-        align-self: flex-end;
-        background: #1e40af;
-        color: white;
-    }
-
-    .message-bubble p {
-        margin: 8px 0;
-        white-space: pre-wrap;
-    }
-
-    .message-bubble small {
-        font-size: 11px;
-        opacity: 0.85;
-    }
-
-    .message-section select,
-    .message-section textarea {
-        width: 100%;
-        padding: 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        box-sizing: border-box;
-        font: inherit;
-    }
-
-    .message-section textarea {
-        min-height: 90px;
-        resize: vertical;
-    }
-
-    .message-button {
-        background: #1e40af;
-        color: white;
-        padding: 12px 20px;
-        border: none;
-        border-radius: 6px;
-        margin-top: 12px;
-        cursor: pointer;
-        font-weight: 600;
-    }
-
-    @media (max-width: 800px) {
-        .messaging-layout {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-
-<header th:replace="~{Fragments :: header}"></header>
-
-<main class="container">
-
-    <h1>Messages</h1>
-
-    <p>Communicate with Community Users regarding resource requests,
-        availability, eligibility, and pickup or drop-off arrangements.</p>
-
-    <p th:if="${error}"
-       th:text="${error}"
-       style="color: #b91c1c;"></p>
-
-    <!-- Start or open a request conversation -->
-    <section class="message-section">
-
-        <h2>Start a Conversation</h2>
-
-        <p th:if="${#lists.isEmpty(availableRequests)}">
-            No resource requests are available.
-        </p>
-
-        <form th:unless="${#lists.isEmpty(availableRequests)}"
-              th:action="@{/partner/messages/open}"
-              method="post">
-
-            <label for="requestId">Select a Resource Request</label>
-
+    <div class="mx" th:classappend="${selectedConversation != null} ? 'mx-has-open'">
+      <!-- conversation list -->
+      <section class="mx-list" aria-label="Conversations">
+        <div class="mx-list-head">
+          <h1>Messages</h1>
+          <form class="pt-start" th:if="${!#lists.isEmpty(availableRequests)}" th:action="@{/partner/messages/open}" method="post">
+            <label class="sr-only" for="requestId">Start a conversation about a request</label>
             <select id="requestId" name="requestId" required>
-
-                <option value="">Select a request</option>
-
-                <option th:each="item : ${availableRequests}"
-                        th:value="${item.request_id}"
-                        th:text="${item.listing_title + ' - ' +
-                        item.requester_name + ' (Request #' +
-                        item.request_id + ')'}">
-                </option>
-
+              <option value="">Message someone about a request…</option>
+              <option th:each="item : ${availableRequests}" th:value="${item.request_id}"
+                      th:text="${item.requester_name + ' · ' + item.listing_title}">Tom · Winter coats</option>
             </select>
+            <button type="submit" class="cu-btn-small">Open</button>
+          </form>
+        </div>
 
-            <button type="submit" class="message-button">
-                Open Conversation
-            </button>
+        <a class="mx-thread" th:each="c : ${conversations}"
+           th:href="@{/partner/messages(conversationId=${c.conversation_id})}"
+           th:classappend="${selectedConversation != null and selectedConversation.conversation_id == c.conversation_id} ? 'on'">
+          <th:block th:replace="~{CommunityFragments :: avatar(${null}, ${c.other_participant}, 'md')}"></th:block>
+          <span class="mx-thread-text">
+            <span class="mx-thread-top">
+              <strong th:text="${c.other_participant}">Tom Nguyen</strong>
+              <small th:if="${c.last_message_at != null}" th:text="${#dates.format(c.last_message_at, 'MMM d')}">Dec 9</small>
+            </span>
+            <span class="mx-thread-sub" th:text="${c.listing_title}">Winter coats</span>
+          </span>
+        </a>
+        <p class="cu-empty" th:if="${#lists.isEmpty(conversations)}">No conversations yet. They start when someone requests one of your listings.</p>
+      </section>
 
-        </form>
+      <!-- open conversation -->
+      <section class="mx-chat" th:if="${selectedConversation != null}" aria-label="Conversation">
+        <div class="mx-chat-head">
+          <a class="mx-back" th:href="@{/partner/messages}" aria-label="Back to conversations">←</a>
+          <th:block th:each="c : ${conversations}" th:if="${c.conversation_id == selectedConversation.conversation_id}">
+            <span class="mx-who">
+              <th:block th:replace="~{CommunityFragments :: avatar(${null}, ${c.other_participant}, 'md')}"></th:block>
+              <span><strong th:text="${c.other_participant}">Tom Nguyen</strong>
+                <small th:text="${c.listing_title}">Winter coats</small></span>
+            </span>
+          </th:block>
+          <span class="mx-head-links"><a th:href="@{/partner/requests}">See requests</a></span>
+        </div>
 
-    </section>
-
-    <div class="messaging-layout">
-
-        <!-- Existing conversations -->
-        <section class="message-section">
-
-            <h2>Conversations</h2>
-
-            <p th:if="${#lists.isEmpty(conversations)}">
-                No conversations yet.
-            </p>
-
-            <a th:each="conversation : ${conversations}"
-               class="conversation-link"
-               th:classappend="${selectedConversation != null
-               and selectedConversation.conversation_id
-               == conversation.conversation_id} ? 'selected' : ''"
-               th:href="@{/partner/messages(
-               conversationId=${conversation.conversation_id})}">
-
-                <strong th:text="${conversation.other_participant}">
-                </strong>
-
-                <small th:text="${conversation.listing_title}">
-                </small>
-
-            </a>
-
-        </section>
-
-        <!-- Selected conversation -->
-        <section class="message-section">
-
-            <h2>Conversation</h2>
-
-            <p th:if="${selectedConversation == null}">
-                Select a conversation to view and send messages.
-            </p>
-
-            <div th:if="${selectedConversation != null}">
-
-                <div class="message-history">
-
-                    <p th:if="${#lists.isEmpty(messages)}">
-                        No messages yet. Start the conversation below.
-                    </p>
-
-                    <div th:each="message : ${messages}"
-                         class="message-bubble"
-                         th:classappend="${message.sender_user_id
-                         == currentUserId} ? 'own-message' : ''">
-
-                        <strong th:text="${message.sender_name}">
-                        </strong>
-
-                        <p th:text="${message.message_text}"></p>
-
-                        <small th:text="${#dates.format(
-                        message.sent_at, 'MMM d, yyyy h:mm a')}">
-                        </small>
-
-                    </div>
-
-                </div>
-
-                <!-- Locked conversation notice -->
-                <p th:if="${selectedConversation.is_locked}"
-                   style="color: #b91c1c;">
-                    This conversation is locked.
-                    New messages cannot be sent.
-                </p>
-
-                <!-- Send a message -->
-                <form th:unless="${selectedConversation.is_locked}"
-                      th:action="@{/partner/messages/send}"
-                      method="post">
-
-                    <input type="hidden"
-                           name="conversationId"
-                           th:value="${selectedConversation.conversation_id}">
-
-                    <label for="message">Message</label>
-
-                    <textarea id="message"
-                              name="message"
-                              maxlength="2000"
-                              placeholder="Type your message..."
-                              required></textarea>
-
-                    <button type="submit" class="message-button">
-                        Send Message
-                    </button>
-
-                </form>
-
+        <div class="mx-messages" id="mx-messages">
+          <p class="cu-empty" th:if="${#lists.isEmpty(messages)}">No messages yet. Say hello below.</p>
+          <div class="mx-msg" th:each="m : ${messages}"
+               th:classappend="${m.sender_user_id == currentUserId} ? 'mine' : 'theirs'">
+            <div class="mx-bubble" th:text="${m.message_text}">Hi! Is this still available?</div>
+            <div class="mx-meta">
+              <span th:if="${m.sender_user_id != currentUserId}" th:text="${m.sender_name}">Tom</span>
+              <span th:text="${#dates.format(m.sent_at, 'MMM d, h:mm a')}">Dec 9, 2:00 PM</span>
             </div>
+          </div>
+        </div>
 
-        </section>
+        <p class="mx-locked cu-empty" th:if="${selectedConversation.is_locked}">This conversation is locked. New messages cannot be sent.</p>
+        <form class="mx-reply" th:unless="${selectedConversation.is_locked}" th:action="@{/partner/messages/send}" method="post">
+          <input type="hidden" name="conversationId" th:value="${selectedConversation.conversation_id}">
+          <label class="sr-only" for="message">Message</label>
+          <textarea id="message" name="message" rows="2" maxlength="2000" required placeholder="Write a message…"
+                    onkeydown="if(event.key==='Enter'){if(!event.shiftKey){event.preventDefault();this.form.requestSubmit();}}"></textarea>
+          <button type="submit" class="cu-apply">Send</button>
+        </form>
+      </section>
 
+      <section class="mx-chat mx-empty" th:if="${selectedConversation == null}">
+        <p>Choose a conversation to read and reply.</p>
+      </section>
     </div>
+  </main>
+</div>
 
-</main>
-
-<footer>Hey Neighbor</footer>
-
+<footer><p>Hey Neighbor.</p></footer>
+<script>
+  (function () { var box = document.getElementById('mx-messages'); if (box) box.scrollTop = box.scrollHeight; })();
+</script>
 </body>
 </html>

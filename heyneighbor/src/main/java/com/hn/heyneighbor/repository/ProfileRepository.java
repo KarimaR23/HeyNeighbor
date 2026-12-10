@@ -57,6 +57,9 @@ public class ProfileRepository {
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT u.user_id, u.display_name, u.avatar_image, u.bio, u.city, u.state, u.created_at,
                        r.role_name, o.org_name,
+                       o.org_type, o.description AS org_description, o.services_offered, o.operating_hours,
+                       o.contact_email, o.contact_phone, o.website_url, o.street_address,
+                       o.city AS org_city, o.state AS org_state, o.postal_code AS org_postal_code,
                        (SELECT round(avg(rv.overall_rating)::numeric, 1) FROM review rv
                          WHERE rv.reviewee_user_id = u.user_id AND rv.review_status = 'visible') AS rating,
                        (SELECT round(avg(rv.reliability_rating)::numeric, 1) FROM review rv

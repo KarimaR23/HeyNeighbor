@@ -68,8 +68,12 @@
           <th:block th:if="${l.eligibility_info != null}">
             <dt>Who can request</dt><dd th:text="${l.eligibility_info}">Anyone</dd>
           </th:block>
+          <th:block th:if="${l.org_hours != null}">
+            <dt>Open</dt><dd th:text="${l.org_hours}">Mon-Fri 9-5</dd>
+          </th:block>
           <dt>Where</dt>
-          <dd><span th:text="${l.city != null ? l.city + ' ' + l.postal_code : l.postal_code}">Atlanta 30303</span>
+          <dd><span th:if="${l.org_street != null}" th:text="${l.org_street + ', ' + l.org_city + ', ' + l.org_state + ' ' + l.org_postal_code}">100 Main St, Atlanta, GA 30303</span>
+            <span th:if="${l.org_street == null}" th:text="${l.city != null ? l.city + ' ' + l.postal_code : l.postal_code}">Atlanta 30303</span>
             <small th:if="${l.distance_miles != null}" th:text="${' · ' + #numbers.formatDecimal(l.distance_miles, 1, 1) + ' mi away'}"> · 1.2 mi away</small></dd>
           <dt>Posted</dt>
           <dd th:text="${#dates.format(l.published_at != null ? l.published_at : l.created_at, 'MMM d, yyyy')}">Nov 2, 2026</dd>

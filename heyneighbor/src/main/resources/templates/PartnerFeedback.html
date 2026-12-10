@@ -1,154 +1,58 @@
 <!DOCTYPE html>
+<!--suppress ALL -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Community Feedback</title></head>
+<body class="cu">
+<th:block th:replace="~{PartnerFragments :: top}"></th:block>
 
-<head th:replace="~{Fragments :: head(${pageTitle})}"></head>
+<div class="cu-shell">
+  <aside th:replace="~{PartnerFragments :: side}"></aside>
 
-<body>
+  <main class="cu-main"
+        th:with="overall=${#lists.isEmpty(feedback) ? null : #aggregates.avg(feedback.![#this['overall_rating']])},
+                 rel=${feedback.?[#this['reliability_rating'] != null].![#this['reliability_rating']]},
+                 fri=${feedback.?[#this['friendliness_rating'] != null].![#this['friendliness_rating']]}">
+    <div class="cu-page-head">
+      <div>
+        <h1>Community Feedback</h1>
+        <p class="meta">Ratings and reviews from people who received your goods or services.</p>
+      </div>
+      <div class="rv-summary">
+        <span th:replace="~{CommunityFragments :: stars(${overall})}"></span>
+        <strong th:text="${overall != null ? #numbers.formatDecimal(overall, 1, 1) : '–'}">4.8</strong>
+        <span class="muted" th:text="${#lists.size(feedback) + ' review' + (#lists.size(feedback) == 1 ? '' : 's')}">3 reviews</span>
+      </div>
+    </div>
 
-<style>
-  .feedback-section {
-      background: #ffffff;
-      border: 1px solid #e0e4eb;
-      border-radius: 10px;
-      padding: 24px;
-      margin: 24px 0;
-      overflow-x: auto;
-  }
+    <section class="pf-stats" th:if="${!#lists.isEmpty(feedback)}">
+      <div><strong th:text="${overall != null ? #numbers.formatDecimal(overall, 1, 1) : '–'}">4.8</strong><span>Overall</span></div>
+      <div><strong th:text="${#lists.isEmpty(rel) ? '–' : #numbers.formatDecimal(#aggregates.avg(rel), 1, 1)}">5.0</strong><span>Reliability</span></div>
+      <div><strong th:text="${#lists.isEmpty(fri) ? '–' : #numbers.formatDecimal(#aggregates.avg(fri), 1, 1)}">5.0</strong><span>Friendliness</span></div>
+      <div><strong th:text="${#lists.size(feedback.?[#this['comment'] != null and !#strings.isEmpty(#this['comment'])])}">2</strong><span>Written reviews</span></div>
+    </section>
 
-  .feedback-section h2 {
-      margin-top: 0;
-      margin-bottom: 20px;
-  }
+    <section class="cu-section">
+      <div class="cu-section-head"><h2>Reviews</h2></div>
+      <article class="rv-card" th:each="review : ${feedback}">
+        <span class="rv-who">
+          <th:block th:replace="~{CommunityFragments :: avatar(${null}, ${review.reviewer_name}, 'sm')}"></th:block>
+          <strong th:text="${review.reviewer_name}">Jasmine Carter</strong>
+        </span>
+        <span th:replace="~{CommunityFragments :: stars(${review.overall_rating})}"></span>
+        <span class="muted rv-when" th:text="${#dates.format(review.created_at, 'MMM d, yyyy')}">Dec 8, 2026</span>
+        <p class="rv-text" th:if="${review.comment != null and !#strings.isEmpty(review.comment)}" th:text="${review.comment}">Very helpful staff!</p>
+        <p class="rv-text muted" th:unless="${review.comment != null and !#strings.isEmpty(review.comment)}">No written feedback.</p>
+        <p class="rv-sub muted">
+          <span th:text="${'For ' + review.listing_title + (review.offering_kind == 'service' ? ' (service)' : '')}">For Winter coats</span>
+          <span th:if="${review.reliability_rating != null}" th:text="${'· reliability ' + review.reliability_rating + '/5'}"></span>
+          <span th:if="${review.friendliness_rating != null}" th:text="${'· friendliness ' + review.friendliness_rating + '/5'}"></span>
+        </p>
+      </article>
+      <p class="cu-empty" th:if="${#lists.isEmpty(feedback)}">No feedback yet. Reviews appear after people receive your goods or services.</p>
+    </section>
+  </main>
+</div>
 
-  .feedback-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-      text-align: left;
-  }
-
-  .feedback-table th {
-      background-color: #1e40af;
-      color: white;
-      padding: 14px 12px;
-      text-align: left;
-      vertical-align: middle;
-  }
-
-  .feedback-table td {
-      padding: 14px 12px;
-      border-bottom: 1px solid #e0e4eb;
-      text-align: left;
-      vertical-align: middle;
-      line-height: 1.5;
-  }
-
-  .feedback-table tbody tr:nth-child(even) {
-      background-color: #f5f7fa;
-  }
-
-  .feedback-table tbody tr:hover {
-      background-color: #eef2ff;
-  }
-
-  .feedback-table th:first-child {
-      min-width: 150px;
-  }
-
-  .feedback-table .comment {
-      min-width: 220px;
-      overflow-wrap: anywhere;
-  }
-
-  .feedback-table .rating {
-      text-align: center;
-  }
-
-  .feedback-table .capitalize {
-      text-transform: capitalize;
-  }
-
-  .feedback-table td:last-child {
-      white-space: nowrap;
-  }
-</style>
-
-<header th:replace="~{Fragments :: header}"></header>
-
-<main class="container">
-
-  <h1>Community Feedback</h1>
-
-  <p>View ratings and feedback submitted by community
-    members who received goods or services from your
-    organization.</p>
-
-  <section class="feedback-section">
-
-    <h2>Received Ratings and Reviews</h2>
-
-    <p th:if="${#lists.isEmpty(feedback)}">
-      Your organization has not received any visible
-      feedback yet.
-    </p>
-
-    <table class="feedback-table"
-           th:unless="${#lists.isEmpty(feedback)}">
-
-      <thead>
-      <tr>
-        <th>Resource</th>
-        <th>Offering</th>
-        <th>Reviewer</th>
-        <th class="rating">Overall Rating</th>
-        <th class="rating">Reliability</th>
-        <th class="rating">Friendliness</th>
-        <th>Feedback</th>
-        <th>Date Submitted</th>
-      </tr>
-      </thead>
-
-      <tbody>
-
-      <tr th:each="review : ${feedback}">
-
-        <td th:text="${review.listing_title}"></td>
-
-        <td class="capitalize"
-            th:text="${review.offering_kind}"></td>
-
-        <td th:text="${review.reviewer_name}"></td>
-
-        <td class="rating"
-            th:text="${review.overall_rating + '/5'}"></td>
-
-        <td class="rating"
-            th:text="${review.reliability_rating == null
-                        ? 'N/A' : review.reliability_rating + '/5'}"></td>
-
-        <td class="rating"
-            th:text="${review.friendliness_rating == null
-                        ? 'N/A' : review.friendliness_rating + '/5'}"></td>
-
-        <td class="comment"
-            th:text="${review.comment == null
-                        or #strings.isEmpty(review.comment)
-                        ? 'No written feedback' : review.comment}"></td>
-
-        <td th:text="${#dates.format(review.created_at,
-                        'MMM d, yyyy h:mm a')}"></td>
-
-      </tr>
-
-      </tbody>
-
-    </table>
-
-  </section>
-
-</main>
-
-<footer>Hey Neighbor</footer>
-
+<footer><p>Hey Neighbor.</p></footer>
 </body>
 </html>

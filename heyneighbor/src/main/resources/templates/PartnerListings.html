@@ -1,106 +1,65 @@
-
 <!DOCTYPE html>
+<!--suppress ALL -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Our Listings</title></head>
+<body class="cu">
+<th:block th:replace="~{PartnerFragments :: top}"></th:block>
 
-<head th:replace="~{Fragments :: head(${pageTitle})}">
-  <title>Our Listings</title>
-</head>
+<div class="cu-shell">
+  <aside th:replace="~{PartnerFragments :: side}"></aside>
 
-<body>
-
-<th:block th:replace="~{Fragments :: header}"></th:block>
-
-<main class="container">
-
-  <div class="section-head">
-    <div>
-      <h1>Our Listings</h1>
-      <p th:if="${organization != null}"
-         th:text="${organization.org_name}">
-        Organization Name
-      </p>
+  <main class="cu-main">
+    <div class="cu-page-head">
+      <div>
+        <h1>Our Listings</h1>
+        <p class="meta" th:if="${organization != null}" th:text="${organization.org_name}">Helping Hands Resource Center</p>
+      </div>
+      <a class="cu-apply" th:if="${organization != null}" th:href="@{/partner/listings/new}">+ Create listing</a>
     </div>
 
-    <a class="btn"
-       th:href="@{/partner/listings/new}"
-       style="background-color: #2445a5; color: white; padding: 12px 20px; border-radius: 8px; text-decoration: none; display: inline-block;">
-      + Create Listing
-    </a>
-  </div>
+    <th:block th:replace="~{PartnerFragments :: flash}"></th:block>
 
-  <div th:if="${success}" class="alert alert-success"
-       th:text="${success}">
-  </div>
+    <p class="cu-empty" th:if="${organization == null}">No approved organization was found for your account.</p>
 
-  <div th:if="${error}" class="alert"
-       style="color: red;" th:text="${error}">
-  </div>
+    <div class="cu-empty" th:if="${organization != null and #lists.isEmpty(listings)}">
+      <p>Your organization hasn't posted any listings yet.</p>
+      <a class="cu-apply" th:href="@{/partner/listings/new}">+ Create your first listing</a>
+    </div>
 
-  <div th:if="${organization == null}">
-    <p>No approved organization was found for your account.</p>
-  </div>
+    <div class="ml-table-wrap" th:if="${organization != null and !#lists.isEmpty(listings)}">
+      <table class="ml-table">
+        <thead>
+        <tr><th>Listing</th><th>Type</th><th class="num">Quantity</th><th>Status</th><th>Posted</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="listing : ${listings}">
+          <td>
+            <span class="ml-item">
+              <span th:replace="~{PartnerFragments :: thumb(${listing.category_name})}"></span>
+              <span><strong th:text="${listing.title}">Winter coats</strong>
+                <small th:text="${listing.category_name}">Household items</small></span>
+            </span>
+          </td>
+          <td>
+            <span class="badge-inline" th:classappend="${listing.listing_type == 'trade'} ? 'trade'"
+                  th:text="${listing.listing_type == 'trade'} ? 'Trade' : 'Free'">Free</span>
+            <small class="muted" th:text="${listing.offering_kind == 'service'} ? 'Service' : 'Item'">Item</small>
+          </td>
+          <td class="num" th:text="${listing.quantity_available != null ? listing.quantity_available : '–'}">8</td>
+          <td><span class="cu-pill" th:classappend="${'cu-pill-' + listing.listing_status}" th:text="${listing.listing_status}">active</span></td>
+          <td class="muted" th:text="${listing.created_at != null ? #dates.format(listing.created_at, 'MMM d, yyyy') : ''}">Nov 3, 2026</td>
+          <td class="ml-actions">
+            <a class="cu-btn-small"
+               th:if="${listing.listing_status == 'active' or listing.listing_status == 'inactive' or listing.listing_status == 'expired'}"
+               th:href="@{/partner/listings/edit/{id}(id=${listing.listing_id})}">✎ Edit</a>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
 
-  <div th:if="${organization != null and #lists.isEmpty(listings)}">
-    <p>Your organization hasn't posted any listings yet.</p>
-  </div>
-
-  <div th:if="${organization != null and not #lists.isEmpty(listings)}">
-
-    <style>
-      .listing-table th,
-      .listing-table td {
-          padding: 14px 20px;
-          text-align: left;
-          border-bottom: 1px solid #ddd;
-      }
-
-      .listing-table th {
-          font-weight: bold;
-      }
-    </style>
-
-    <table class="listing-table" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-      <thead>
-      <tr>
-        <th>Title</th>
-        <th>Category</th>
-        <th>Type</th>
-        <th>Offering</th>
-        <th>Quantity</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-      </thead>
-
-      <tbody>
-      <tr th:each="listing : ${listings}">
-        <td th:text="${listing.title}">Listing title</td>
-        <td th:text="${listing.category_name}">Category</td>
-        <td th:text="${listing.listing_type}">Gift</td>
-        <td th:text="${listing.offering_kind}">Good</td>
-        <td th:text="${listing.quantity_available != null ? listing.quantity_available : '-'}">-</td>
-        <td th:text="${listing.listing_status}">Active</td>
-        <td>
-          <a th:if="${listing.listing_status == 'active'
-            or listing.listing_status == 'inactive'
-            or listing.listing_status == 'expired'}"
-             th:href="@{/partner/listings/edit/{id}(id=${listing.listing_id})}"
-             class="btn"
-             style="background-color: #2445a5; color: white; padding: 8px 14px; border-radius: 8px; text-decoration: none;">
-            Edit
-          </a>
-        </td>
-      </tr>
-      </tbody>
-    </table>
-
-  </div>
-
-</main>
-
-<footer>
-  <p>Hey Neighbor.</p>
-</footer>
-
+<footer><p>Hey Neighbor.</p></footer>
 </body>
 </html>

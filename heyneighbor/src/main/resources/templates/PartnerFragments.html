@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--suppress ALL -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Community Partner layout. Same top bar, sidebar, buttons, forms, tables and cards as the Community User pages
+  (CommunityFragments.html + the cu-, pl-, ml-, ex-, mx- styles), so shared tasks look the same for both roles.
+  The menu comes from NavService (functional requirements); the open page is found from currentPath.
+-->
+<body>
+
+<th:block th:fragment="top">
+  <header class="topbar cu-topbar">
+    <a class="brand" th:href="@{${homePath}}">
+      <img src="/images/logo.png" th:src="@{/images/logo.png}" alt="HeyNeighbor logo" width="40" height="40">
+      <span>HeyNeighbor</span>
+    </a>
+    <span class="pt-role">Community Partner</span>
+
+    <nav class="cu-icons" aria-label="Quick actions">
+      <a th:href="@{/partner/listings/new}" title="Create a listing" aria-label="Create a listing"
+         th:classappend="${currentPath == '/partner/listings/new'} ? 'on'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+      <a th:href="@{${homePath}}" title="Home" aria-label="Home" th:classappend="${currentPath == homePath} ? 'on'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>
+      <a th:href="@{/partner/messages}" title="Messages" aria-label="Messages"
+         th:classappend="${#strings.startsWith(currentPath, '/partner/messages')} ? 'on'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5l1.4-4A7.5 7.5 0 1 1 8.6 18.6z"/></svg></a>
+    </nav>
+
+    <div class="cu-me">
+      <a class="cu-me-link" th:href="@{/partner/organization}" title="Organization profile">
+        <span class="cu-avatar" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">H</span>
+        <span class="cu-me-name" th:text="${currentUser.displayName}">Helping Hands</span>
+      </a>
+      <form th:action="@{/logout}" method="post">
+        <button class="btn" type="submit">Sign out</button>
+      </form>
+    </div>
+  </header>
+</th:block>
+
+<aside class="cu-side" th:fragment="side">
+  <p class="cu-side-role">Community Partner</p>
+  <nav aria-label="Community Partner menu">
+    <a th:href="@{${homePath}}" th:classappend="${currentPath == homePath} ? 'on'"><span>🏠</span> Home</a>
+    <th:block th:each="n : ${roleNav}">
+      <a th:if="${n.enabled}" th:href="@{${n.href}}" th:classappend="${#strings.startsWith(currentPath, n.href)} ? 'on'">
+        <span th:text="${n.icon}">📦</span> <span th:text="${n.label}">Our Listings</span></a>
+    </th:block>
+  </nav>
+</aside>
+
+<!-- Messages after an action. The partner controllers use flash attributes "success" and "error". -->
+<th:block th:fragment="flash">
+  <p class="cu-success" th:if="${success != null}" th:text="${success}" role="status">Saved.</p>
+  <div class="pl-errors" th:if="${error != null}" role="alert"><p th:text="${error}">Problem</p></div>
+</th:block>
+
+<!-- Colored category picture, the same as the Community User listing cards and My Listings table (ListingStyle) -->
+<span class="ml-thumb" th:fragment="thumb(category)"
+      th:with="c=${category == null ? '' : #strings.toLowerCase(category)}"
+      th:style="${'background:' + (c.contains('food') ? '#fde2e2' : c.contains('shelter') ? '#e9ddfb' : c.contains('utilit') ? '#fdf3c4'
+                 : c.contains('service') ? '#d7ecfb' : c.contains('household') ? '#fdf0c4' : c.contains('cloth') ? '#d7ecfb' : '#e0e7ff')}"
+      th:text="${c.contains('food') ? '🥕' : c.contains('shelter') ? '🛏️' : c.contains('utilit') ? '💡'
+                 : c.contains('service') ? '🛠️' : c.contains('household') ? '🛋️' : c.contains('cloth') ? '🧥' : '📦'}">📦</span>
+
+</body>
+</html>

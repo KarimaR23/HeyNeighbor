@@ -77,6 +77,8 @@ public class CommunityListingRepository {
                        owner.display_name AS owner_name, owner.avatar_image AS owner_avatar,
                        owner.created_at AS owner_joined, owner.city AS owner_city, owner.bio AS owner_bio,
                        o.org_name, COALESCE(o.org_name, owner.display_name) AS posted_by,
+                       o.operating_hours AS org_hours, o.street_address AS org_street, o.city AS org_city,
+                       o.state AS org_state, o.postal_code AS org_postal_code, o.contact_phone AS org_phone,
                        CASE WHEN l.organization_id IS NULL THEN owner.avatar_image END AS poster_avatar,
                        (SELECT round(avg(rv.overall_rating)::numeric, 1) FROM review rv
                          WHERE rv.reviewee_user_id = owner.user_id AND rv.review_status = 'visible') AS owner_rating,

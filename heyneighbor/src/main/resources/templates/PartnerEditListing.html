@@ -1,118 +1,122 @@
 <!DOCTYPE html>
+<!--suppress ALL -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Edit Listing</title></head>
+<body class="cu">
+<th:block th:replace="~{PartnerFragments :: top}"></th:block>
 
-<head th:replace="~{Fragments :: head(${pageTitle})}"></head>
+<div class="cu-shell">
+  <aside th:replace="~{PartnerFragments :: side}"></aside>
 
-<body>
+  <main class="cu-main">
+    <div class="pl-wrap">
+      <a class="cu-back" th:href="@{/partner/listings}">← Back to Our Listings</a>
+      <h1>Edit listing</h1>
+      <p class="pl-lead">Update availability for <strong th:text="${listing.title}">Winter coats</strong>.
+        Requests already made stay as they are.</p>
 
-<header th:replace="~{Fragments :: header}"></header>
+      <th:block th:replace="~{PartnerFragments :: flash}"></th:block>
 
-<main class="container">
+      <form class="pl-form" id="pe-form" method="post" th:action="@{/partner/listings/edit/{id}(id=${listing.listing_id})}">
+        <!-- Keeps the time this listing was loaded, so an older copy cannot overwrite newer changes -->
+        <input type="hidden" name="originalUpdatedAt" th:value="${listing.updated_at.toInstant().toString()}">
 
-    <h1>Manage Resource Availability</h1>
+        <section class="pl-card">
+          <h2>Status</h2>
+          <div class="pl-choices pl-choices-3">
+            <label class="pl-choice">
+              <input type="radio" name="listingStatus" value="active" th:checked="${listing.listing_status == 'active'}" required>
+              <span class="pl-choice-box"><span class="pl-choice-icon">🟢</span>
+                <strong>Active</strong><small>People can find and request it</small></span>
+            </label>
+            <label class="pl-choice">
+              <input type="radio" name="listingStatus" value="inactive" th:checked="${listing.listing_status == 'inactive'}">
+              <span class="pl-choice-box"><span class="pl-choice-icon">⏸️</span>
+                <strong>Inactive</strong><small>Hidden for now, can be turned back on</small></span>
+            </label>
+            <label class="pl-choice">
+              <input type="radio" name="listingStatus" value="expired" th:checked="${listing.listing_status == 'expired'}">
+              <span class="pl-choice-box"><span class="pl-choice-icon">⌛</span>
+                <strong>Expired</strong><small>No longer offered</small></span>
+            </label>
+          </div>
+        </section>
 
-    <p th:text="${listing.title}"></p>
+        <section class="pl-card">
+          <h2>Availability</h2>
+          <label class="pl-field">
+            <span>Quantity available <small>(optional)</small></span>
+            <input type="number" name="quantityAvailable" min="0" th:value="${listing.quantity_available}">
+          </label>
+          <label class="pl-field">
+            <span>When is it available? <small>(optional)</small></span>
+            <textarea name="availabilityNotes" rows="3" th:text="${listing.availability_notes}"
+                      placeholder="e.g. Monday-Friday, 9 AM-5 PM"></textarea>
+          </label>
+          <div class="pl-row">
+            <label class="pl-field">
+              <span>Available from <small>(optional)</small></span>
+              <input type="datetime-local" data-for="availableFrom">
+            </label>
+            <label class="pl-field">
+              <span>Expires on <small>(optional)</small></span>
+              <input type="datetime-local" data-for="expiresAt">
+            </label>
+          </div>
+          <!-- What the server reads: the picked time with this computer's time zone, e.g. 2026-12-09T09:00:00-05:00 -->
+          <input type="hidden" name="availableFrom"
+                 th:value="${listing.available_from == null ? '' : listing.available_from.toInstant().toString()}">
+          <input type="hidden" name="expiresAt"
+                 th:value="${listing.expires_at == null ? '' : listing.expires_at.toInstant().toString()}">
+        </section>
 
-    <div th:if="${error}" class="alert"
-         style="color: red;" th:text="${error}">
+        <section class="pl-card">
+          <h2>Who can request it</h2>
+          <label class="pl-field">
+            <span>Eligibility <small>(optional)</small></span>
+            <textarea name="eligibilityInfo" rows="3" th:text="${listing.eligibility_info}"
+                      placeholder="e.g. Families in Fulton County, bring a photo ID"></textarea>
+          </label>
+        </section>
+
+        <div class="pl-actions">
+          <a class="pl-cancel" th:href="@{/partner/listings}">Cancel</a>
+          <button class="cu-apply pl-submit" type="submit">Save changes</button>
+        </div>
+      </form>
     </div>
+  </main>
+</div>
 
-    <form method="post"
-          th:action="@{/partner/listings/edit/{id}(id=${listing.listing_id})}"
-          style="display: flex; flex-direction: column; gap: 18px;">
-
-        <!-- Preserve the original timestamp to prevent outdated edits. -->
-        <input type="hidden"
-               name="originalUpdatedAt"
-               th:value="${listing.updated_at.toInstant().toString()}">
-
-        <!-- Availability -->
-        <div>
-            <label for="availabilityNotes">Availability</label>
-            <textarea id="availabilityNotes"
-                      name="availabilityNotes"
-                      rows="3"
-                      th:text="${listing.availability_notes}"></textarea>
-        </div>
-
-        <!-- Quantity -->
-        <div>
-            <label for="quantityAvailable">Quantity Available</label>
-            <input type="number"
-                   id="quantityAvailable"
-                   name="quantityAvailable"
-                   min="0"
-                   th:value="${listing.quantity_available}">
-        </div>
-
-        <!-- Schedule -->
-        <div>
-            <label for="availableFrom">Available From</label>
-            <input type="text"
-                   id="availableFrom"
-                   name="availableFrom"
-                   placeholder="2026-12-09T09:00:00-05:00"
-                   th:value="${listing.available_from == null ? '' : listing.available_from.toInstant().toString()}">
-            <small>Enter date, time, and timezone offset.</small>
-        </div>
-
-        <!-- Eligibility -->
-        <div>
-            <label for="eligibilityInfo">Eligibility Information</label>
-            <textarea id="eligibilityInfo"
-                      name="eligibilityInfo"
-                      rows="3"
-                      th:text="${listing.eligibility_info}"></textarea>
-        </div>
-
-        <!-- Status -->
-        <div>
-            <label for="listingStatus">Listing Status</label>
-            <select id="listingStatus" name="listingStatus" required>
-
-                <option value="active"
-                        th:selected="${listing.listing_status == 'active'}">
-                    Active
-                </option>
-
-                <option value="inactive"
-                        th:selected="${listing.listing_status == 'inactive'}">
-                    Inactive
-                </option>
-
-                <option value="expired"
-                        th:selected="${listing.listing_status == 'expired'}">
-                    Expired
-                </option>
-
-            </select>
-        </div>
-
-        <!-- Expiration -->
-        <div>
-            <label for="expiresAt">Expiration Date</label>
-            <input type="text"
-                   id="expiresAt"
-                   name="expiresAt"
-                   placeholder="2026-12-31T17:00:00-05:00"
-                   th:value="${listing.expires_at == null ? '' : listing.expires_at.toInstant().toString()}">
-            <small>Enter date, time, and timezone offset.</small>
-        </div>
-
-        <div>
-            <button type="submit" class="btn"
-                    style="background-color: #2445a5; color: white; padding: 12px 20px; border-radius: 8px;">
-                Save Changes
-            </button>
-
-            <a th:href="@{/partner/listings}">Cancel</a>
-        </div>
-
-    </form>
-
-</main>
-
-<footer>Hey Neighbor</footer>
-
+<footer><p>Hey Neighbor.</p></footer>
+<script>
+  // Date pickers show local time; the server expects ISO time with a time-zone offset.
+  (function () {
+    var form = document.getElementById('pe-form');
+    if (!form) return;
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function toPicker(iso) {             // "2026-12-09T14:00:00Z" -> "2026-12-09T09:00" in local time
+      var d = new Date(iso);
+      if (!iso || isNaN(d)) return '';
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function fromPicker(value) {         // "2026-12-09T09:00" -> "2026-12-09T09:00:00-05:00"
+      if (!value) return '';
+      var d = new Date(value);
+      var off = -d.getTimezoneOffset(), sign = off >= 0 ? '+' : '-';
+      off = Math.abs(off);
+      return value + ':00' + sign + pad(Math.floor(off / 60)) + ':' + pad(off % 60);
+    }
+    var pickers = form.querySelectorAll('input[data-for]');
+    Array.prototype.forEach.call(pickers, function (p) {
+      p.value = toPicker(form.elements[p.getAttribute('data-for')].value);
+    });
+    form.addEventListener('submit', function () {
+      Array.prototype.forEach.call(pickers, function (p) {
+        form.elements[p.getAttribute('data-for')].value = fromPicker(p.value);
+      });
+    });
+  })();
+</script>
 </body>
 </html>

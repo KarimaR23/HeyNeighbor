@@ -2,10 +2,14 @@
 <!--suppress ALL -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{Fragments :: head(${pageTitle})}"><title>Landing</title></head>
-<body>
-<th:block th:replace="~{Fragments :: header}"></th:block>
+<body th:with="partner=${currentUser.roleName == 'community_partner'}" th:class="${partner} ? 'cu' : null">
+<!-- Community Partners get the same layout as their other pages (PartnerFragments); other roles keep the shared header -->
+<th:block th:if="${partner}"><th:block th:replace="~{PartnerFragments :: top}"></th:block></th:block>
+<th:block th:unless="${partner}"><th:block th:replace="~{Fragments :: header}"></th:block></th:block>
 
-<main class="wide">
+<div th:remove="${partner} ? 'none' : 'tag'" class="cu-shell">
+<th:block th:if="${partner}"><aside th:replace="~{PartnerFragments :: side}"></aside></th:block>
+<main th:class="${partner} ? 'cu-main' : 'wide'">
   <section class="welcome">
     <h1>Welcome, <span th:text="${currentUser.displayName}">Neighbor</span></h1>
     <p class="muted">You are signed in as <strong th:text="${currentUser.roleLabel}">Role</strong>.
@@ -29,6 +33,7 @@
     </th:block>
   </section>
 </main>
+</div>
 
 </body>
 </html>

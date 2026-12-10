@@ -1,96 +1,105 @@
 <!DOCTYPE html>
+<!--suppress ALL -->
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Organization Requests</title></head>
-<body>
-<th:block th:replace="~{Fragments :: header}"></th:block>
-<main class="wide">
-  <section class="welcome">
-    <h1>Requests for our goods and services</h1>
-    <p class="muted">Review requests submitted for your organization's listings.</p>
-    <p th:if="${organization != null}">
-      <strong th:text="${organization.org_name}">Organization</strong>
-      <span class="muted" th:text="${' · ' + organization.approval_status}">approved</span>
-    </p>
-  </section>
+<head th:replace="~{Fragments :: head(${pageTitle})}"><title>Requests for Our Listings</title></head>
+<body class="cu">
+<th:block th:replace="~{PartnerFragments :: top}"></th:block>
 
-  <p class="alert success" th:if="${success != null}"
-     th:text="${success}"></p>
+<div class="cu-shell">
+  <aside th:replace="~{PartnerFragments :: side}"></aside>
 
-  <p class="alert error" th:if="${error != null}"
-     th:text="${error}"></p>
-
-  <p class="empty" th:if="${organization == null}">
-    No organization is linked to this Community Partner account yet.
-  </p>
-
-  <section th:if="${organization != null}">
-    <p class="count"><strong th:text="${#lists.size(requests)}">0</strong> request(s) found (up to 200 shown)</p>
-    <div class="tiles" th:if="${!#lists.isEmpty(requests)}">
-      <article class="tile" th:each="item : ${requests}">
-        <span class="tile-icon">📨</span>
-        <span class="tile-title" th:text="${item.listing_title}">Listing title</span>
-        <span class="tile-text"><strong>Request #:</strong> <span th:text="${item.request_id}">1</span></span>
-        <span class="tile-text"><strong>Status:</strong> <span th:text="${item.request_status}">pending</span></span>
-        <span class="tile-text"><strong>Requested by:</strong> <span th:text="${item.requester_name}">Neighbor</span></span>
-        <span class="tile-text" th:if="${item.quantity_requested != null}">
-          <strong>Quantity:</strong> <span th:text="${item.quantity_requested}">1</span>
-        </span>
-        <span class="tile-text"><strong>Submitted:</strong> <span th:text="${item.requested_at}">Date</span></span>
-        <span class="tile-text" th:if="${item.message != null and !#strings.isEmpty(item.message)}">
-          <strong>Message:</strong> <span th:text="${item.message}">Request message</span>
-        </span>
-        <!-- Actions for pending requests -->
-        <div th:if="${item.request_status == 'pending'
-             and organization.approval_status == 'approved'}">
-
-          <form th:if="${item.listing_type != 'trade'}"
-                th:action="@{/partner/requests/manage/approve}"
-                method="post">
-
-            <input type="hidden" name="requestId"
-                   th:value="${item.request_id}">
-
-            <button type="submit" class="btn"
-                    style="background:#2563eb; color:white;">
-              Approve and Reserve
-            </button>
-          </form>
-
-          <form th:action="@{/partner/requests/manage/decline}"
-                method="post">
-
-            <input type="hidden" name="requestId"
-                   th:value="${item.request_id}">
-
-            <label>Decline reason (optional)</label>
-            <textarea name="declineReason" rows="2"></textarea>
-
-            <button type="submit" class="btn"
-                    style="background:#dc2626; color:white;">
-              Decline Request
-            </button>
-          </form>
-
-        </div>
-
-        <!-- Actions for approved requests -->
-        <form th:if="${item.request_status == 'approved'
-              and organization.approval_status == 'approved'}"
-              th:action="@{/partner/requests/manage/fulfill}"
-              method="post">
-
-          <input type="hidden" name="requestId"
-                 th:value="${item.request_id}">
-
-          <button type="submit" class="btn"
-                  style="background:#15803d; color:white;">
-            Mark as Fulfilled
-          </button>
-        </form>
-      </article>
+  <main class="cu-main"
+        th:with="pending=${requests.?[#this['request_status'] == 'pending']},
+                 approved=${requests.?[#this['request_status'] == 'approved']},
+                 past=${requests.?[#this['request_status'] != 'pending' and #this['request_status'] != 'approved']},
+                 canAct=${organization != null and organization.approval_status == 'approved'}">
+    <div class="cu-page-head">
+      <div>
+        <h1>Requests for Our Listings</h1>
+        <p class="meta">Approve requests to reserve items, then mark them fulfilled once the handoff happens.</p>
+      </div>
+      <p class="meta" th:if="${organization != null}">
+        <strong th:text="${organization.org_name}">Helping Hands</strong>
+        <span class="cu-pill" th:classappend="${'cu-pill-' + organization.approval_status}" th:text="${organization.approval_status}">approved</span>
+      </p>
     </div>
-    <p class="empty" th:if="${#lists.isEmpty(requests)}">No requests have been submitted for your organization's listings yet.</p>
-  </section>
-</main>
+
+    <th:block th:replace="~{PartnerFragments :: flash}"></th:block>
+
+    <p class="cu-empty" th:if="${organization == null}">No organization is linked to this Community Partner account yet.</p>
+
+    <th:block th:if="${organization != null}">
+      <nav class="cu-tabs" aria-label="Request groups">
+        <a href="#pending">Needs your answer <strong th:text="${#lists.size(pending)}">1</strong></a>
+        <a href="#approved">Approved <strong th:text="${#lists.size(approved)}">0</strong></a>
+        <a href="#past">Past <strong th:text="${#lists.size(past)}">0</strong></a>
+      </nav>
+
+      <th:block th:each="group : ${#strings.arraySplit('pending,approved,past', ',')}">
+        <section class="cu-section" th:id="${group}"
+                 th:with="rows=${group == 'pending' ? pending : (group == 'approved' ? approved : past)}">
+          <div class="cu-section-head">
+            <h2 th:text="${group == 'pending'} ? 'Needs your answer' : (${group == 'approved'} ? 'Approved, waiting for handoff' : 'Past requests')">Needs your answer</h2>
+          </div>
+
+          <div class="ex-list" th:if="${!#lists.isEmpty(rows)}">
+            <article class="ex-card" th:each="item : ${rows}" th:classappend="${item.request_status == 'pending'} ? 'ex-attn'">
+              <div class="ex-head">
+                <span class="ex-person">
+                  <th:block th:replace="~{CommunityFragments :: avatar(${null}, ${item.requester_name}, 'sm')}"></th:block>
+                  <strong th:text="${item.requester_name}">Tom Nguyen</strong>
+                </span>
+                <span class="ex-kind">requested</span>
+                <strong class="ex-listing" th:text="${item.listing_title}">Winter coats</strong>
+                <span class="cu-pill" th:classappend="${'cu-pill-' + item.request_status}" th:text="${item.request_status}">pending</span>
+                <span class="ex-when" th:text="${#dates.format(item.requested_at, 'MMM d, h:mm a')}">Dec 9, 2:00 PM</span>
+              </div>
+
+              <div class="ex-body">
+                <p th:if="${item.quantity_requested != null}">Quantity: <strong th:text="${item.quantity_requested}">2</strong></p>
+                <p class="ex-msg" th:if="${item.message != null and !#strings.isEmpty(item.message)}"
+                   th:text="'“' + ${item.message} + '”'">“Could I pick this up Friday?”</p>
+              </div>
+
+              <div class="ex-actions">
+                <!-- pending: approve (gifts) or decline -->
+                <form th:if="${canAct and item.request_status == 'pending' and item.listing_type != 'trade'}"
+                      th:action="@{/partner/requests/manage/approve}" method="post">
+                  <input type="hidden" name="requestId" th:value="${item.request_id}">
+                  <button type="submit" class="cu-apply">✓ Approve and reserve</button>
+                </form>
+                <details class="ex-decline" th:if="${canAct and item.request_status == 'pending'}">
+                  <summary class="cu-btn-ghost">Decline</summary>
+                  <form th:action="@{/partner/requests/manage/decline}" method="post">
+                    <input type="hidden" name="requestId" th:value="${item.request_id}">
+                    <input type="text" name="declineReason" maxlength="500" placeholder="Reason (optional)" aria-label="Decline reason">
+                    <button type="submit" class="cu-btn-small danger">Decline request</button>
+                  </form>
+                </details>
+
+                <!-- approved: mark fulfilled -->
+                <form th:if="${canAct and item.request_status == 'approved'}"
+                      th:action="@{/partner/requests/manage/fulfill}" method="post">
+                  <input type="hidden" name="requestId" th:value="${item.request_id}">
+                  <button type="submit" class="cu-apply">✓ Mark as fulfilled</button>
+                </form>
+
+                <!-- talk with the person, in the request's conversation -->
+                <form th:action="@{/partner/messages/open}" method="post">
+                  <input type="hidden" name="requestId" th:value="${item.request_id}">
+                  <button type="submit" class="cu-btn-ghost">💬 Message</button>
+                </form>
+              </div>
+            </article>
+          </div>
+          <p class="cu-empty" th:if="${#lists.isEmpty(rows)}"
+             th:text="${group == 'pending'} ? 'No requests are waiting for an answer.' : (${group == 'approved'} ? 'Nothing is waiting for a handoff.' : 'No past requests yet.')">None</p>
+        </section>
+      </th:block>
+    </th:block>
+  </main>
+</div>
+
+<footer><p>Hey Neighbor.</p></footer>
 </body>
 </html>
