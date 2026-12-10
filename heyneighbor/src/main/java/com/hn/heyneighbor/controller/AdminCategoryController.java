@@ -33,7 +33,8 @@ public class AdminCategoryController {
                        @RequestParam(name = "edit", required = false) Integer edit,
                        @RequestParam(name = "new", required = false) String isNew,
                        Model model) {
-        String showFilter = SHOW.contains(show) ? show : "all";
+        // List.of(...).contains(null) throws, so check for a missing ?show= first
+        String showFilter = show != null && SHOW.contains(show) ? show : "all";
 
         if (edit != null) {
             Optional<Map<String, Object>> found = categories.find(edit);
