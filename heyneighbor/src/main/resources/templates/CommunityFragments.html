@@ -46,7 +46,9 @@
 
     <div class="cu-me">
       <a class="cu-me-link" th:href="@{/community/profile}" title="My profile">
-        <span class="cu-avatar" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">T</span>
+        <img class="cu-avatar" th:if="${meAvatar != null}" th:src="${meAvatar}" alt=""
+             onerror="this.nextElementSibling.hidden=false; this.remove()">
+        <span class="cu-avatar" th:hidden="${meAvatar != null}" th:text="${#strings.substring(currentUser.displayName, 0, 1)}">T</span>
         <span class="cu-me-name" th:text="${currentUser.displayName}">Tom Nguyen</span>
       </a>
       <form th:action="@{/logout}" method="post">

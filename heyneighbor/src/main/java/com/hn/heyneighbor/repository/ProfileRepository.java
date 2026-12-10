@@ -27,6 +27,12 @@ public class ProfileRepository {
                 """, userId);
     }
 
+    /** The user's profile picture path for the top bar, or null when they have none. */
+    public String avatarOf(long userId) {
+        List<String> found = jdbc.queryForList("SELECT avatar_image FROM user_account WHERE user_id = ?", String.class, userId);
+        return found.isEmpty() ? null : found.get(0);
+    }
+
     public record ProfileUpdate(String displayName, String phone, String bio, String city, String state,
                                 String postalCode, Integer radius, BigDecimal latitude, BigDecimal longitude,
                                 String avatarImage) {

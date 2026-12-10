@@ -3,6 +3,7 @@ package com.hn.heyneighbor.controller;
 import com.hn.heyneighbor.repository.CommunityListingRepository;
 import com.hn.heyneighbor.repository.MessageRepository;
 import com.hn.heyneighbor.repository.NotificationRepository;
+import com.hn.heyneighbor.repository.ProfileRepository;
 import com.hn.heyneighbor.security.CurrentUser;
 import com.hn.heyneighbor.security.SessionUser;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,18 +29,21 @@ public class CommunityModelAdvice {
     private final CommunityListingRepository listings;
     private final MessageRepository messages;
     private final NotificationRepository notifications;
+    private final ProfileRepository profiles;
 
     public CommunityModelAdvice(CommunityListingRepository listings, MessageRepository messages,
-                                NotificationRepository notifications) {
+                                NotificationRepository notifications, ProfileRepository profiles) {
         this.listings = listings;
         this.messages = messages;
         this.notifications = notifications;
+        this.profiles = profiles;
     }
 
     @ModelAttribute
     public void topBar(HttpServletRequest request, Model model) {
         SessionUser user = CurrentUser.get(request);
         model.addAttribute("meId", user == null ? 0L : user.userId());
+        model.addAttribute("meAvatar", user == null ? null : profiles.avatarOf(user.userId()));
         model.addAttribute("radiusOptions", RADIUS_OPTIONS);
         model.addAttribute("categories", ListingStyle.decorateCategories(listings.categories()));
         model.addAttribute("unreadMessages", user == null ? 0L : messages.unreadTotal(user.userId()));

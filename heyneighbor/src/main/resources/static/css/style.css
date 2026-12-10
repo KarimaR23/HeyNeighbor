@@ -861,3 +861,7 @@ body.ic-open { overflow:hidden; }
 .ic-cover { position:absolute; top:6px; left:6px; padding:.05rem .45rem; border-radius:999px; background:rgba(17,17,17,.75);
     color:#fff; font-size:.7rem; font-weight:700; }
 @media (max-width: 520px) { .ic-box { padding:1rem; } .ic-actions { justify-content:space-between; } }
+
+/* the signed-in user's picture in the Community top bar */
+img.cu-avatar { object-fit:cover; border:2px solid var(--white); background:var(--white); }
+.cu-avatar[hidden] { display:none; }
