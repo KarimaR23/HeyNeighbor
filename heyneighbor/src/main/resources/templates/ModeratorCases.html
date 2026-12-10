@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | HeyNeighbor'">Title</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+    <h1 th:text="${pageTitle}">Moderation Cases</h1>
+    <p class="muted">Every case starts from a report. Open the report to see the evidence and the decision.</p>
+
+    <p class="filters">
+        <a class="btn-grey" th:href="@{/moderator/cases(view='all')}" th:classappend="${view == 'all'} ? 'active'">All cases</a>
+        <a class="btn-grey" th:href="@{/moderator/cases(view='escalated')}" th:classappend="${view == 'escalated'} ? 'active'">Escalations</a>
+        <a class="btn-grey" th:href="@{/moderator/cases(view='sanctions')}" th:classappend="${view == 'sanctions'} ? 'active'">Warnings and restrictions</a>
+    </p>
+
+    <form class="filters" method="get" th:action="@{/moderator/cases}">
+        <input type="hidden" name="view" th:value="${view}">
+        <input type="search" name="q" th:value="${q}" placeholder="Case, person or moderator" aria-label="Search cases">
+        <button class="submit" type="submit">Search</button>
+        <a class="reset" th:href="@{/moderator/cases(view=${view})}">Clear</a>
+    </form>
+
+    <p class="count"><strong th:text="${#lists.size(rows)}">0</strong> case(s) found</p>
+
+    <div class="table-wrap" th:if="${!#lists.isEmpty(rows)}">
+        <table class="data">
+            <thead>
+            <tr><th>Case</th><th>Person</th><th>Moderator</th><th>Status</th><th>Outcome</th><th>Escalated to</th><th>When</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${rows}">
+                <td>
+                    <span th:text="${c.title}">Case</span>
+                    <div class="muted small" th:if="${c.escalation_reason != null}" th:text="${c.escalation_reason}">Reason</div>
+                </td>
+                <td th:text="${c.subject_name != null} ? ${c.subject_name} : '-'">Person</td>
+                <td th:text="${c.moderator_name != null} ? ${c.moderator_name} : '-'">Moderator</td>
+                <td><span class="pill" th:classappend="${'pill-' + c.case_status}" th:text="${c.case_status}">closed</span></td>
+                <td th:text="${c.action_type != null} ? ${#strings.replace(c.action_type, '_', ' ')} : 'no action yet'">action</td>
+                <td th:text="${c.escalated_to != null} ? ${#strings.replace(c.escalated_to, '_', ' ')} : '-'">-</td>
+                <td th:text="${#dates.format(c.last_activity, 'MMM d, yyyy')}">Date</td>
+                <td>
+                    <a class="btn-grey" th:if="${c.report_id != null and c.report_type == 'listing'}"
+                       th:href="@{/moderator/reports/{id}(id=${c.report_id})}">Open report</a>                    <a class="btn-grey" th:if="${c.report_id != null and c.report_type != 'listing'}"
+                       th:href="@{/moderator/queue/{t}/{id}(t=${c.report_type},id=${c.report_id})}"></a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(rows)}">No cases match.</p>
+
+    <section class="panel" th:if="${view == 'sanctions'}">
+        <h2>Restrictions</h2>
+        <div class="table-wrap" th:if="${!#lists.isEmpty(restrictions)}">
+            <table class="data">
+                <thead><tr><th>Person</th><th>Restricted from</th><th>Reason</th><th>From</th><th>Until</th><th>Imposed by</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="x : ${restrictions}">
+                    <td th:text="${x.person_name}">Name</td>
+                    <td th:text="${#strings.replace(x.restriction_type, '_', ' ')}">no exchanges</td>
+                    <td th:text="${x.reason}">Reason</td>
+                    <td th:text="${#dates.format(x.starts_at, 'MMM d, yyyy')}">Date</td>
+                    <td th:text="${#dates.format(x.ends_at, 'MMM d, yyyy')}">Date</td>
+                    <td th:text="${x.imposed_by_name != null} ? ${x.imposed_by_name} : '-'">Moderator</td>
+                    <td>
+                        <span class="pill pill-active" th:if="${x.active}">active</span>
+                        <span class="pill" th:unless="${x.active}" th:text="${x.lifted_at != null} ? 'lifted' : 'ended'">ended</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(restrictions)}">No restrictions on record.</p>
+    </section>
+</main>
+
+</body>
+</html>
