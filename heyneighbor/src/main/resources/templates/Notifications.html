@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{Fragments :: head(${pageTitle})}">
+    <title>Notifications</title>
+</head>
+
+<body>
+
+<th:block th:replace="~{Fragments :: header}"></th:block>
+
+<main class="wide">
+
+    <div style="margin-bottom:24px;">
+
+        <h1>
+            🔔 Notifications
+        </h1>
+
+        <p style="color:#666;">
+            View account, exchange, support, and message notifications.
+        </p>
+
+    </div>
+
+    <div style="
+         background:#f8fafc;
+         padding:16px;
+         border-radius:12px;
+         margin-bottom:24px;
+         border:1px solid #e5e7eb;">
+
+        <strong>
+            Unread Notifications:
+        </strong>
+
+        <span th:text="${unreadCount}">
+            0
+        </span>
+
+    </div>
+
+    <div th:if="${!#lists.isEmpty(rows)}">
+
+        <div th:each="n : ${rows}"
+             style="
+             background:white;
+             margin-bottom:18px;
+             padding:20px;
+             border-radius:12px;
+             box-shadow:0 4px 12px rgba(0,0,0,.08);">
+
+            <h3 style="margin-top:0;"
+                th:text="${n.title}">
+                Notification Title
+            </h3>
+
+            <p th:text="${n.body}">
+                Notification Body
+            </p>
+
+            <p style="font-size:14px;color:#666;">
+
+                Type:
+                <span th:text="${n.notification_type}">
+                    notification
+                </span>
+
+                |
+
+                Read:
+                <span th:text="${n.is_read}">
+                    false
+                </span>
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <div th:if="${#lists.isEmpty(rows)}"
+         style="
+         text-align:center;
+         background:#f8fafc;
+         padding:40px;
+         border-radius:12px;">
+
+        <h3>
+            🎉 No Notifications
+        </h3>
+
+        <p>
+            There are no notifications available.
+        </p>
+
+    </div>
+
+</main>
+
+</body>
+</html>

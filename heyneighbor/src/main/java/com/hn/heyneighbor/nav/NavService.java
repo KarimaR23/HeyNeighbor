@@ -106,6 +106,13 @@ public class NavService {
                             true,
                             "📊",
                             "View recurring support issues and trends"
+                    ),
+                    new NavItem(
+                            "🔔 Notifications",
+                            "/support/notifications",
+                            true,
+                            "🔔",
+                            "View account and support notifications"
                     )
             )
     );
